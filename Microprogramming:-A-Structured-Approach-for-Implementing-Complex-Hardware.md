@@ -1,9 +1,7 @@
 # What is Microprogramming?
 Microprogramming is a structured approach for implementing complex hardware, and in particular, complex finite state machines (FSM). Microprocessors are one example of such a complex FSM. Another example is an IP offload engine.
 
-The implementation of state machines can use virtually any methodology. Microprogramming is just one approach, and although it has some very special benefits, it is no better than or worse than any other approach.
-
-As a structured approach for the implementation of complex HW and FSMs, microprogramming has some specific benefits that makes it particularly suitable for the implementation of complex state machines:
+The implementation of state machines can use virtually any methodology. Microprogramming is just one approach, and although it has some very special benefits, it is no better than or worse than any other approach. As a structured approach for the implementation of complex HW and FSMs, microprogramming has some specific benefits that makes it particularly suitable for the implementation of complex state machines:
 
     (1) allows transitions from one state to any other state with fixed performance and resource costs;
     (2) supports the implementation of micro-subroutines.
