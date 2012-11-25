@@ -2,7 +2,7 @@ The [M65C02](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src
 
 The M65C02 is [instruction set compatible](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Instruction-Set-Compatibility) with the original 65C02 microprocessor. However, the M65C02 is not a cycle accurate re-implementation of the original 65C02; the M65C02 incorporates additional HW that allows it to execute many instructions using fewer cycles. It is implemented using the Verilog-2001 Hardware Description Language (HDL). The M65C02's microprogram controller (MPC) is provided by a compatible Verilog re-implementation of the Fairchild Semiconductor F9408 Microprogram Sequencer (MPS) (see p. 3-71 of the [1976 Fairchild Macrologic Databook](http://bitsavers.trailing-edge.com/pdf/fairchild/_dataBooks/1976_Fairchild_Macrologic.pdf) at [bitsavers.org](http://www.bitsavers.org)).
 
-Essentially, the M65C02 is composed of several synthesizable HDL (6) and microprogram (2) components . The various HW components of the M65C02 are implemented using Verilog. The microprogram components are initialization files for the synthesized block RAM components inferred in the M65C02 HDL. All of the M65C02 design elements can be found here: [MAM65C02-Processor-Core](https://github.com/MorrisMA/MAM65C02-Processor-Core).
+Essentially, the M65C02 is composed of several synthesizable HDL (6) and microprogram (2) design elements. The HW design elements of the M65C02 are implemented using Verilog. The microprogram design elements are initialization files for the synthesized block RAM components inferred in the M65C02 HDL. All of the M65C02 design elements can be found here: [MAM65C02-Processor-Core](https://github.com/MorrisMA/MAM65C02-Processor-Core).
 
 
 
