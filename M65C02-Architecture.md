@@ -11,8 +11,10 @@ As a microprogrammed microprocessor, the M65C02 is divided into random logic and
 
 The fixed microprogram store is addressed once per instruction cycle, and the variable microprogram store controls the instruction sequences. The fixed microprogram provides a single 32-bit microword which provides statis information regarding the current instruction, and control signals that are applied to the ALU when the variable microprogram has fetched all of the required operands from memory. The split microprogram architecture was adopted because the ALU control signals are fixed for each opcode, and there was no easy way to share control signals generally used to implement the instruction sequencing needed by each opcode. Therefore, rather than expand the variable microcode by the width of the active fields in the fixed microcode, and carry that static data around with each variable microprogram microword, a separate microprogram ROM was used to look up during instruction decode the microword that needed to be applied to the ALU.
 
-![M65C02 ALU Architecture](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_ALU.JPG)
+###Figure 1 - M65C02 Core Block Diagram.
+![M65C02 Core Block Diagram](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_Core.JPG)
 
-![GitHub Logo](http://octodex.github.com/images/dodgetocat_v2.png)
+###Figure 2 - M65C02 Address Generator Block Diagram.
 
-![Nova](http://upload.wikimedia.org/wikipedia/commons/1/14/Dg-pcb.jpg)
+###Figure 3 - M65C02 Arithmetic and Logic Unit (ALU) Block Diagram
+![M65C02 ALU Block Diagram](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_ALU.JPG)
