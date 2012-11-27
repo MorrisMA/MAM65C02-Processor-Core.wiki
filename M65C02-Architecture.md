@@ -15,14 +15,15 @@ The split microprogram architecture was adopted because the ALU control signals 
 
 ***
 ###M65C02 Core
-Figure 1 provides a good top level block diagram of the M65C02 core logic module, [M65C02_Core.v](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/RTL/M65C02_Core.v). A top to bottom review of block diagram will correspond roughly to the internal organization of the M65C02 core module. There are three (3) major instantiated modules by the core logic: (1) [MPC](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/RTL/M65C02_MPCv3.v), (2) [Address Generator](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/RTL/M65C02_AddrGen.v), and (3) [ALU Functional Units](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/RTL/M65C02_ALU.v). Each of these modules will be further discussed below.
+Figure 1 provides a good top level block diagram of the M65C02 core logic module, [M65C02_Core.v](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/RTL/M65C02_Core.v). A top to bottom review of block diagram will correspond roughly to the internal organization of the M65C02 core module. There are three (3) major instantiated modules by the core logic: (1) MPC - [M65C02_MPCv3.v](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/RTL/M65C02_MPCv3.v), (2) Address Generator - [M65C02_AddrGen.v](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/RTL/M65C02_AddrGen.v), and (3) ALU Functional Units - [M65C02_ALU.v](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/RTL/M65C02_ALU.v). Each of these modules will be further discussed below.
 
 In addition to these sub-modules, there are two inferred block RAMs in the module to hold the fixed microcode, [M65C02_Decoder_ROM.coe](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/Memory-Images/M65C02_Decoder_ROM.coe), and the variable microcode, [M65C02_uPgm_V3a.coe](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/Memory-Images/M65C02_uPgm_V3a.coe). The links provided are to the memory images that are imported by the synthesizer to initialize the block RAMs as ROMs. The current implementation does not support the concept of a writable control store, but that is a distinct possibility since the "ROMs" in Xilinx and Altera FPGAs are actually RAMs. Only because the write enable signal of the RAMs is unused do the RAMs function as ROMs. The source files for the source files of these memory initialization images are found here: [M65C02_Decode_ROM.txt](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/Microprogram-Sources/M65C02_Decoder_ROM.txt) and [M65C02_uPgm_V3a.txt](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/Microprogram-Sources/M65C02_uPgm_V3a.txt).
 
 ####Figure 1 - M65C02 Core Block Diagram.
 ![M65C02 Core Block Diagram](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_Core.JPG)
 
+***
 ####Figure 2 - M65C02 Address Generator Block Diagram.
-
+***
 ####Figure 3 - M65C02 Arithmetic and Logic Unit (ALU) Block Diagram
 ![M65C02 ALU Block Diagram](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_ALU.JPG)
