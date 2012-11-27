@@ -13,9 +13,16 @@ The fixed microprogram store is addressed once per instruction cycle, and the va
 
 The split microprogram architecture was adopted because the ALU control signals are fixed for each opcode, and there was no easy way to share control signals generally used to implement the instruction sequencing needed by each opcode. In fact, in many cases, it is not necessary for the sequencer to "know" what register is being affected by an ALU operation; the WReg field in the variable microprogram acts as a write enable in these cases. Therefore, rather than expand the variable microcode by the width of the active fields in the fixed microcode, and carry that static data around with each variable microprogram microword, a separate microprogram ROM was used to look up during instruction decode the microword that needed to be applied to the ALU.
 
-The following figure, Figure 1, provides a good top level block diagram of the M65C02 core logic module, [M65C02_Core](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/RTL/M65C02_Core.v). A top to bottom review of block diagram will correspond roughly to the internal organization of the M65C02 core module.
+###M65C02 Core
+The following figure, Figure 1, provides a good top level block diagram of the M65C02 core logic module, [M65C02_Core](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/RTL/M65C02_Core.v). A top to bottom review of block diagram will correspond roughly to the internal organization of the M65C02 core module. There are three (3) major instantiated modules by the core logic:
 
-###Figure 1 - M65C02 Core Block Diagram.
+    (1) [MPC](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/RTL/M65C02_MPCv3.v),
+    (2) [Address Generator](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/RTL/M65C02_AddrGen.v),
+    (3) [ALU Functional Units](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/RTL/M65C02_ALU.v).
+
+In addition to these sub-modules, there are two inferred block RAMs in the module to hold the [fixed microcode](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/Microprogram-Sources/M65C02_Decoder_ROM.txt) and the [variable microcode](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/Microprogram-Sources/M65C02_uPgm_V3a.txt).
+
+####Figure 1 - M65C02 Core Block Diagram.
 ![M65C02 Core Block Diagram](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_Core.JPG)
 
 ###Figure 2 - M65C02 Address Generator Block Diagram.
