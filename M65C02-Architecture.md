@@ -24,7 +24,7 @@ In addition to these three sub-modules, there are two inferred block RAMs in the
 
 Inputs to the core are the signals shown outside the left boundary of the diagram: *Int*, **Vector**, *Wait*, **uLen**, and **DI**. Outputs of the core are the signals shown outside the right boundary of the diagram: *IRQ_Msk*, *IntSvc*, **MC**, **MemTyp**, *Rdy*, **Mode**, *RMW*, *Done*, *SC*, **IO_Op**, **AO**, and **DO**. Although not shown as an input, **pIntHndlr** is a parameter that must be specified; **pIntHndlr** determines which microword in the microprogram is the start of the interrupt/trap handler sequence. If **pIntHndlr** is not set, then the interrupt/trap handler will default to 0, and any interrupt/trap taken by the core will reset/reinitialize the core.
 
-At the top of the diagram is the _**MPC**_
+At the top of the diagram is the _**MPC**_. There are several external inputs connected into the _**MPC**_: _Int_, _Wait_, and **uLEN**. _Wait_ and **uLen** are associated with the built-in microcycle length controller. The microcycle length controller, whose state is defined by the **MC** output, allows single or multi-cycle microcycles to be executed by the _**MPC**_. A single single cycle microcycle corresponds to a single cycle memory such as a LUT-based memory. There is an insufficient amount of this type memory in most Xilinx or Altera FPGA for it to be used as the primary memory of an M65C02-based design. Furthermore, using the LUTs for memory means that there are fewer LUTs available for implementing the random logic required. A two cycle microcycle corresponds to using a block RAM as the primary memory of an M65C02-based design.
 
 ***
 ####Figure 2 - M65C02 Address Generator Block Diagram.
