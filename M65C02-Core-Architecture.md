@@ -40,7 +40,7 @@ Finally, BMW is used to conditionally select between a BRV1 instruction or a BRV
 The output signal _Done_ signifies the completion of the current 65C02 instruction, and the fetch of the next opcode. When BRV1, BRV2, or BRV3 are asserted, then _Done_ is asserted. The output signal _SC_ indicates that the current instruction is a Single Cycle instruction. Thus, when BRV3 is asserted, _SC_ is asserted.
 
 ***
-####Figure 2 - M65C02 Address Generator Block Diagram.
+####Figure 3 - M65C02 Address Generator Block Diagram.
 ***
-####Figure 3 - M65C02 Arithmetic and Logic Unit (ALU) Block Diagram
+####Figure 4 - M65C02 Arithmetic and Logic Unit (ALU) Block Diagram
 ![M65C02 ALU Block Diagram](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_ALU.JPG)
