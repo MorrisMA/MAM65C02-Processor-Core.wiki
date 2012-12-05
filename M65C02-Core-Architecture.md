@@ -35,9 +35,27 @@ The _**BA Mux**_ multiplexer manipulates the microprogram addresses into the _**
 
 In the M65C02 core, the BRV1 instruction is used to unconditionally complete the execution of the current instruction because all operands are available, and fetch the next opcode. BRV2 is used to complete the current instruction, capture the current PC value, and to jump to the microprogam trap/interrupt handler. The BRV3 instruction completes the execution of the current instruction, and conditionally fetches the next instruction. If _Int_ is asserted, then BRV3 completes the current instruction and performs a branch to the interrupt/trap handler state sequence, else BRV3 completes the current instruction and fetches the next opcode. FTCH simply goes to the next sequential microprogram state.
 
-Finally, BMW is used to conditionally select between a BRV1 instruction or a BRV2 instruction. If _Int_ is asserted, then BMW selects the microword with the BRV2 instruction as the next state, else BMW selects the microword with the BRV1 instruction as the next state. In either case, the microword with the BMW instruction is completed before a jump to either the BRV1 or BRV2 microwords is performed. Therefore, BMW is used as the next to last microcycle of any multi-cycle 65C02 intstruction that may be interrupted. Similarly, BRV3 is used for any single cycle 65C02 instruction that may be interrupted. **Note:** there are two single cycle 65C02 instructions that are not interruptable: SEI and CLI. These instructions set and clear the interrupt mask bit in the PSW. These instructions are executed using a BRV1 _**MPC**_ instruction, which unconditionally completes the current instruction and fetches the next opcode. Thus, the SEI and CLI instructions ignore the state of _Int_. There are a number of other instructions in the M65C02 core that are not interruptable. The remaining instructions of this type are jumps, branches, subroutine calls, and subroutine return instructions. Only the SEI and CLI need to uninterruptable because the M65C02 core uses pipelined execution/fetch of 65C02 instructions.)
+Finally, BMW is used to conditionally select between a BRV1 instruction or a BRV2 instruction. If _Int_ is asserted, then BMW selects the microword with the BRV2 instruction as the next state, else BMW selects the microword with the BRV1 instruction as the next state. In either case, the microword with the BMW instruction is completed before a jump to either the BRV1 or BRV2 microwords is performed. Therefore, BMW is used as the next to last microcycle of any multi-cycle 65C02 intstruction that may be interrupted. Similarly, BRV3 is used for any single cycle 65C02 instruction that may be interrupted.
 
 The output signal _Done_ signifies the completion of the current 65C02 instruction, and the fetch of the next opcode. When BRV1, BRV2, or BRV3 are asserted, then _Done_ is asserted. The output signal _SC_ indicates that the current instruction is a Single Cycle instruction. Thus, when BRV3 is asserted, _SC_ is asserted.
+
+#####Special Note on Interrupts in the M65C02 Core
+
+In the M65C02 core there are two single cycle, single byte 65C02 instructions that are not interruptable: SEI and CLI. These instructions set and clear the interrupt mask bit in the PSW. Instead of completing these instructions using the BRV3 _**MPC**_ instruction, these instructions are executed using a BRV1 _**MPC**_ instruction. Since BRV1 unconditionally completes an instruction and fetches the next opcode, SEI and CLI are not interruptable, and the state of _Int_.
+
+There are also a number of uninterruptable multi-cycle, multi-byte instructions in the M65C02 core: BRA, Bcc, JMP, JSR, RTS, and RTI. Of the uninterruptable M65C02 core instructions, only SEI and CLI need to be uninterruptable because the M65C02 core uses pipelined execution/fetch of 65C02 instructions. If SEI and CLI were interruptable, additional logic would be required to ensure that their pipelined execution completed and updated the interrupt mask bit I in the processor status word (P) before the _Int_ signal was processed. Instead of adding extra logic to ensure correct operation, the M65C02 core simply ignores _Int_ for these instructions.
+
+All of the other uninterruptable instructions can easily be converted to interruptable instructions. However, since _Int_ is only sampled at the end of the current instruction and before the start of the next, it seems natural that these instructions would be uninterruptable. Thus, the first instruction after a change in program flow is always fetched and executed. 
+
+There is a potential critical flaw in this design. A program which includes of a tight, self-referencing loop to wait for events will not be interruptable:
+
+    Loop: bra Loop
+This situation can be easily rectified by including any interruptable instruction in the loop:
+
+    Loop: nop
+          bra Loop
+
+A program for the M65C02 core which consists solely of program flow change instructions is also not interruptable. However, such a program is not very useful.
 
 ***
 ####Figure 3 - M65C02 Address Generator Block Diagram.
