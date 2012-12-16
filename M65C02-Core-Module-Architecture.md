@@ -1,5 +1,5 @@
 [Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-compatible-FPGA-IP-Core) 
-[Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-compatible-FPGA-IP-Core)
+[Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Core-Architecture)
 [Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-compatible-FPGA-IP-Core)
 
 # M65C02 Core Module Architecture
