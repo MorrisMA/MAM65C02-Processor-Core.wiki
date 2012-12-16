@@ -1,6 +1,6 @@
 [Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-compatible-FPGA-IP-Core) 
 [Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-compatible-FPGA-IP-Core)
-[Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-compatible-FPGA-IP-Core)
+[Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Core-Module-Architecture)
 
 The M65C02 core is an example of a microprogrammed microprocessor core. The original 6502 and 65C02 microprocessors may also be considered to be microprogrammed, but they used a Progammable Logic Array (PLA) for their control store instead of synchronous block RAMs like the M65C02 core. Although the M65C02 core is not specifically targeted at Xilinx FPGAs, but the HDL is written in a manner that requires features normally found in the RAM-based FPGAs sold by Xilinx and Alters. Specifically, the HDL infers block RAMs such as those found in Xilinx and Altera FPGAs. (FPGAs from other vendors, Lattice, Atmel, and Actel (now Microsemi), may also be able to support the synthesis and implementation of the M65C02 core.)
 
