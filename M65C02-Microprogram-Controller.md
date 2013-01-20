@@ -1,6 +1,6 @@
 [Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-compatible-FPGA-IP-Core) 
 [Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Core-Module-Architecture)
-[Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M6502-Branch-Address-Multiplexer)
+[Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Branch-Address-Multiplexer)
 
 At the top of the diagram is the _**MPC**_. There are several external inputs connected into the _**MPC**_: _Int_, _Wait_, and **uLEN**. _Wait_ and **uLen** are associated with the built-in microcycle length controller. The microcycle length controller, whose state is defined by the **MC** output, allows single or multi-cycle microcycles (2 or 4 cycles) to be executed by the _**MPC**_. A single cycle microcycle corresponds to an asynchronous memory such as an FPGA LUT-based memory. There is an insufficient amount of this type memory in most Xilinx or Altera FPGAs for it to be used as the primary memory of an M65C02-based design. Furthermore, using the LUTs for memory means that there are fewer LUTs available for implementing the random logic of an FPGA design.
 
