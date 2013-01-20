@@ -2,7 +2,7 @@
 [Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Instruction-Set-Compatibility)
 [Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Fixed-Microprogram-ROM)
 
-### Introduction
+# Introduction
 As a microprogrammed microprocessor core, the M65C02 core is divided into random logic and a microprogram store. In fact, the complex nature of the addressing modes of the 65C02 instruction set architecture lead to the implementation of a split microprogram store: (1) a Fixed Microprogram Store (256 x 32); and (2) a Variable Microprogram Store (512 x 32). The fixed microprogram store is addressed once per instruction cycle, and stores the ALU and instruction-specific control fields. The variable microprogram store is addressed once per clock cycle, and controls the instruction execution sequence. In addition to implementing the addressing modes, the variable microprogram implements the subroutine call and return, the conditional/unconditional branches and jumps, and the interrupt handling capabilities of M65C02 microprocessor core. The variable microprogram stores the state sequences needed to perform operand fetched and housekeeping operations.
 
 Unlike the NMOS 6502 and the CMOS 65C02 microprocessors, the M65C02 uses a separate address generator for address calculations. NMOS/CMOS 6502 ICs generally share the ALU to perform address calculations. This allowed the designers of these devices to reduce the logic needed to implement the microprocessor. However, using the ALU for address calculations increases the number of cycles required to execute an instruction.
