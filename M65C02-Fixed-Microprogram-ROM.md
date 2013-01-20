@@ -79,4 +79,31 @@ The _**RMW**_ field indicates that the M65C02 core is executing an instruction t
 
 The _**ALU_Op**_ field controls the basic arithmetic and logic function of the M65C02 core ALU. The field is used to select the ALU functional unit the will perform the required arithmetic or logic operation. The M65C02 core ALU includes several distinct functional units:
 
-1. 
+1. Logic Unit      - performs logic functions AND, ORA, and EOR
+2. Arithmetic Unit - performs arithmetic functions ADC/SBC, INC/INX/INY, DEC/DEX/DEY, and CMP/CPX,CPY
+3. Shift Unit      - performs shift functions ASL, LSR, ROL, and ROR
+4. Bit Unit        - performs bit function BIT, TRB, and TSB
+
+The four functional units listed above are the basic elements of a 65C02 ALU. The four Rockwell bit instructions are also supported, but since that support was added to the basic M65C02 ALU, the Rockwell bit instructions are supported by a dedicated functional unit controlled by another field in the fixed microprogram of the M65C02 core.
+
+The encoding of the _**ALU_Op**_ field is shown in the following table:
+
+### Table 3: M65C02 Core _**ALU_Op**_ Field
+```verilog
+XFR .equ 0  -- ALU <= {OSel: 0, A, X, Y, P, S, M}
+AND .equ 1  -- ALU <= A & M;       N <= ALU[7];            Z <= ~|ALU;
+ORA .equ 2  -- ALU <= A | M;       N <= ALU[7];            Z <= ~|ALU;
+EOR .equ 3  -- ALU <= A ^ M;       N <= ALU[7];            Z <= ~|ALU;
+ADC .equ 4  -- ALU <= Q +  M + C;  N <= ALU[7]; V <= OVF;  Z <= ~|ALU;     C <= COut;
+SBC .equ 5  -- ALU <= Q + ~M + C;  N <= ALU[7]; V <= OVF;  Z <= ~|ALU;     C <= COut;
+INC .equ 6  -- ALU <= Q +  1 + 0;  N <= ALU[7];            Z <= ~|ALU;
+DEC .equ 7  -- ALU <= Q + ~1 + 1;  N <= ALU[7];            Z <= ~|ALU;
+ASL .equ 8  -- ALU <= R << 1;      N <= ALU[6];            Z <= ~|ALU;     C <= R[7]
+LSR .equ 9  -- ALU <= R >> 1;      N <= 0;                 Z <= ~|ALU;     C <= R[0]
+ROL .equ 10 -- ALU <= {R[6:0], C}; N <= ALU[7];            Z <= ~|ALU;     C <= R[7]
+ROR .equ 11 -- ALU <= {C, R[7:1]}; N <= ALU[7];            Z <= ~|ALU;     C <= R[0]
+BIT .equ 12 -- ALU <= (A &  M);    N <= M[7];   V <= M[6]; Z <= ~|(A & M);
+TRB .equ 13 -- ALU <=  M & ~A;                             Z <= ~|(A & M);
+TSB .equ 14 -- ALU <=  M |  A;                             Z <= ~|(A & M);
+CMP .equ 15 -- ALU <=  Q + ~M + 1; N <= ALU[7];            Z <= ~|ALU;     C <= COut
+```
