@@ -7,11 +7,28 @@
 
 The fixed microprogram of the M65C02 core is essentially half of the instruction decoder for the M65C02 core. A second instruction decoder is included in the variable microprogram of the M65C02 core. The M65C02's fixed microprogram provides the fixed control and status fields of each instruction. As a result, the fixed microprogram provides a single 32-bit microprogram word (microword) which is selected once per instruction when the instruction is fetched. It is updated when the instruction fetch cycle completes, and is held in a register until the next instruction's opcode is fetched by the variable microprogram of the M65C02 core.
 
-## M65C02 Core Mode field (3 bits)
+The fixed microprogram of the M65C02 core has the following format which is defined from msb to lsb:
+
+### Table 1: M65C02 Fixed Microprogram Format
+```verilog
+Mode    .def 3 -- Instruction (Addressing Mode)
+RMW     .def 1 -- Read-Modify-Write Instruction Type Field
+ALU_OP  .def 4 -- ALU Operation
+QSel    .def 2 -- ALU Q Operand Select
+RSel    .def 1 -- ALU R Operand Select
+AU_Mode .def 1 -- ALU Arithmetic Unit Mode (1 : Subtraction)
+CSel    .def 1 -- ALU Arithmetic Unit Carry Input Select
+WSel    .def 3 -- ALU Register Write Select
+OSel    .def 3 -- ALU Register Output Select
+CCSel   .def 5 -- ALU Condition Code Operation
+Opcode  .def 8 -- Instruction Opcode
+```
+
+## Mode
 
 The type of instruction cycle that the M65C02 core is performing is provided by the _**Mode**_ field. The M65C02 core indicates to external logic the type of cycle of the current instruction using this field. This field is intended to allow the M65C02 core's user to develop custom logic external to the M65C02 core that can modify the behavior of his 65C02 implementation based on the instruction mode that this field indicates.
 
-### Table 1: M65C02 Core Mode
+### Table 2: M65C02 Core Mode
 ```verilog
 STP .asm 0 -- Stop Processor Instruction
 INV .asm 1 -- Invalid Instruction
@@ -54,10 +71,12 @@ The _**MEM**_ mode indicates that the M65C02 core is executing an instruction th
 
 The _**WAI**_ mode indicates that the M65C02 core is executing the WAit for Interrupt instruction. The user can implement external logic to terminate this instruction in the event that an NMI or a maskable Interrupt ReQuest (IRQ) is not asserted within a define amount of time. This capability may be required in safety critical systems where waiting indefinitely would not desirable. _(Note that the M65C02 core implements the full behavior of the WAI instruction, and a change of state of IRQ when interrupts are not enabled will cause the WAI instruction to terminate and execute the next sequential instruction. Thus, a _**WAI**_ mode indication can be used to start a timer that will terminate the instruction under conditions defined by the M65C02 core's user.
 
+## RMW
 
+The _**RMW**_ field indicates that the M65C02 core is executing an instruction that will perform a read-modify-write operation on a memory location. _**RMW**_ is asserted when instructions such a INC zp or RMBx zp are executed. Instructions which assert _**RMW**_ also assert the _**MEM**_ mode.
 
-The fixed provides status information regarding the current instruction (4 bits), and control signals (20 bits) that are applied to the M65C02 [ALU](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/RTL/M65C02_ALU.v) when the variable microprogram has fetched all of the required operands from memory. The fixed microprogram consists of a 3-bit **Mode** field that defines the instruction mode of the current instruction; a 1-bit _RMW_ field that signals a Read-Modify-Write operation on memory; a 4-bit **Op** field the determines the _**ALU**_ function; a 3-bit **QSel** field which selects the left _**ALU**_ operand; a 1-bit _RSel_ field which selects the right _**ALU**_ operand; a 1-bit _CSel_ field whch selects the carry input of the _**ALU**_; a 3-bit **OSel** field which selects the _**ALU**_ output data (i.e. data source select); a 3-bit **WSel** field which selects the _**ALU**_ register (i.e. data destination select); a 5-bit **CCSel** field which selects the operation to perform on the flags or the conditional branch test; and an 8-bit **Msk** field used to implement the bit masks required by the Rockwell RMBx/SMBx and BBRx/BBSx instructions.
+## ALU_Op
 
+The _**ALU_Op**_ field controls the basic arithmetic and logic function of the M65C02 core ALU. The field is used to select the ALU functional unit the will perform the required arithmetic or logic operation. The M65C02 core ALU includes several distinct functional units:
 
-
-
+1. 
