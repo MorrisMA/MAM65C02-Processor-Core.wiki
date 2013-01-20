@@ -1,5 +1,5 @@
-[Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-compatible-FPGA-IP-Core) 
-[Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-compatible-FPGA-IP-Core)
+[Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core) 
+[Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core)
 [Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Core-Microprogram-Architecture)
 
 The M65C02 core supports all of the instructions of the original WDC 65C02 microprocessor. Both Rockwell and Western Design Center (WDC) extended the original W65C02's instruction set with additional instructions. WDC's [W65C02S](http://www.westerndesigncenter.com/wdc/documentation/w65c02s.pdf), which is also available as a synthesizable core, includes the four (32 opcodes) Rockwell bit manipulation instructions (SMBx/RMBx zp; and BBSx/BBRx zp,rel) and the WAI (Wait on Interrupt) and STP (Stop Processor) instructions from its W65C816/W65C802 16-bit processors.
