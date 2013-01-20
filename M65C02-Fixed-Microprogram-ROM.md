@@ -2,6 +2,7 @@
 [Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Microprogram-Architecture)
 [Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Variable-Microprogram-ROM)
 
+
 # Introduction
 
 The fixed microprogram of the M65C02 core is essentially half of the instruction decoder for the M65C02 core. A second instruction decoder is included in the variable microprogram of the M65C02 core. The M65C02's fixed microprogram provides the fixed control and status fields of each instruction. As a result, the fixed microprogram provides a single 32-bit microprogram word (microword) which is selected once per instruction when the instruction is fetched. It is updated when the instruction fetch cycle completes, and is held in a register until the next instruction's opcode is fetched by the variable microprogram of the M65C02 core.
@@ -22,6 +23,39 @@ MEM .asm 6 -- Memory Operation Instruction
 WAI .asm 7 -- Waiting for Interrupt Instruction (NMI/IRQ)
 ```
 #### _STP_
+
+The _**STP**_ mode indicates that the M65C02 core has fetched and is currently executing a stop instruction. This mode can be used by external logic in a variety of ways. For example, external logic can use the _**STP**_ mode to start a watchdog time which will reset the processor when it times out.
+
+#### _INV_
+
+The _**INV**_ mode indicates that the M65C02 core has fetched and is currently executing an invalid instruction. This mode indication can be used by external logic in a variety of ways. For example, external logic can use _**INV**_ to generate an Non-Maskable Interrupt (NMI) so that the system can deal with the unexpected invalid instruction.
+
+#### _BRK_
+
+The _**BRK**_ mode indicates that the M65C02 core has fetched and is currently executing a BRK instruction.
+
+#### _JMP_
+
+The _**JMP**_ mode indicates that the M65C02 core is currently executing a jump operation of some kind. The _**JMP**_ mode is output whenever an instruction that affects program flow is being executed.
+
+#### _STK_
+
+The _**STK**_ mode indicates that the M65C02 core is executing an instruction that pushes to or pulls from the processor stack. 
+
+#### _INT_
+
+The _**INT**_ mode indicates that the M65C02 core is executing an instruction that requires no external memory cycles. The _**INT**_ mode asserted by single byte instructions such as SEC (Set Carry Flag), INC A (Increment Accumulator), CLI (Clear Interrupt Mask), etc.
+
+#### _MEM_
+
+The _**MEM**_ mode indicates that the M65C02 core is executing an instruction that requires one or more external memory accesses. The _**MEM**_ mode is asserted by multi-byte instructions such as INC zp or CMP #imm which require direct or indirect access to an operand located in memory.
+
+#### _WAI_
+
+The _**WAI**_ mode indicates that the M65C02 core is executing the WAit for Interrupt instruction. The user can implement external logic to terminate this instruction in the event that an NMI or a maskable Interrupt ReQuest (IRQ) is not asserted within a define amount of time. This capability may be required in safety critical systems where waiting indefinitely would not desirable. _(Note that the M65C02 core implements the full behavior of the WAI instruction, and a change of state of IRQ when interrupts are not enabled will cause the WAI instruction to terminate and execute the next sequential instruction. Thus, a _**WAI**_ mode indication can be used to start a timer that will terminate the instruction under conditions defined by the M65C02 core's user.
+
+
+
 The fixed provides status information regarding the current instruction (4 bits), and control signals (20 bits) that are applied to the M65C02 [ALU](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/RTL/M65C02_ALU.v) when the variable microprogram has fetched all of the required operands from memory. The fixed microprogram consists of a 3-bit **Mode** field that defines the instruction mode of the current instruction; a 1-bit _RMW_ field that signals a Read-Modify-Write operation on memory; a 4-bit **Op** field the determines the _**ALU**_ function; a 3-bit **QSel** field which selects the left _**ALU**_ operand; a 1-bit _RSel_ field which selects the right _**ALU**_ operand; a 1-bit _CSel_ field whch selects the carry input of the _**ALU**_; a 3-bit **OSel** field which selects the _**ALU**_ output data (i.e. data source select); a 3-bit **WSel** field which selects the _**ALU**_ register (i.e. data destination select); a 5-bit **CCSel** field which selects the operation to perform on the flags or the conditional branch test; and an 8-bit **Msk** field used to implement the bit masks required by the Rockwell RMBx/SMBx and BBRx/BBSx instructions.
 
 
