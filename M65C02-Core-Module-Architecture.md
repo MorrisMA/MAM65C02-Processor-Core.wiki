@@ -32,17 +32,3 @@ To avoid these interrupt processing issues with the basic instructions, the 65C0
      Loop: wai
 
 A program for the M65C02 core which consists solely of program flow change instructions is also not interruptable. However, such a program is not very useful.
-
-***
-####Figure 3 - M65C02 Address Generator Block Diagram.
-***
-####Figure 4 - M65C02 Arithmetic and Logic Unit (ALU) Block Diagram
-![M65C02 ALU Block Diagram](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_ALU.JPG)
-
-### Microprogram Controller (MPC)
-
-At the top of the diagram is the _**MPC**_. There are several external inputs connected into the _**MPC**_: _Int_, _Wait_, and **uLEN**. _Wait_ and **uLen** are associated with the built-in microcycle length controller. The microcycle length controller, whose state is defined by the **MC** output, allows single or multi-cycle microcycles (2 or 4 cycles) to be executed by the _**MPC**_. A single cycle microcycle corresponds to an asynchronous memory such as an FPGA LUT-based memory. There is an insufficient amount of this type memory in most Xilinx or Altera FPGAs for it to be used as the primary memory of an M65C02-based design. Furthermore, using the LUTs for memory means that there are fewer LUTs available for implementing the random logic of an FPGA design.
-
-A two cycle microcycle corresponds to using a block RAM as the primary memory of an M65C02-based design. In most SRAM-based FPGAs there are a large number of block RAMs available. Block RAMs are characterized by a single clock cycle delay for reads, and no delays for writes. Furthermore, once the initial pipeline delay is accounted for, this type of memory will provide a new output on each clock cycle. Given the complexity of attempting to account for the pipeline delay in the microprogram, which is itself pipelined, the current implementation of the M65C02 core does not support streamed access to 2 cycle Block RAMs. Each 2 cycle microcycle will output one address, and perform one read. No attempt is currently made by the M65C02 core microprogram to issue two addresses, and perform two reads after the initial one cycle delay. If accesses of this type were supported, then only three cycles would be required to read a 16-bit value from Block RAM instead of four cycles as supported by the current microprogram.
-
-The four cycle microcycle corresponds to any memory external to the FPGA. The **AO** is expected to be registered on the way off the FPGA, and **DI** is expected to be registered on the way into the FPGA. To provide the data to the FPGA, the access time of the external memory must be less than 3 clock cycles. For these microcycles, the microcycle length controller in the _**MPC**_ accepts the _Wait_ signal. If _Wait_ is asserted during the second or third cycle, the microcycle length controller will insert a wait state. (The other two microcycle lengths do not support this capability.)
