@@ -124,5 +124,5 @@ The _**QS_M**_ selection refers to the registered memory input, and _**QS_A**_, 
 
 ## R_Sel
 
-The _**R_Sel**_ field selects either the registered memory input or the constant 0x01. For most instructions, the registered memory input is the desired input, and for that reason, the registered memory input value is selected using a value of 0 for _**R_Sel**_. The constant 0x01 is used for increment and decrement operations.
+The _**R_Sel**_ field control the right operand multiplexer of the M65C02 core's ALU, and selects either the registered memory input or the constant 0x01. For most instructions, the registered memory input is the desired input, and for that reason, the registered memory input value is selected using a value of 0 for _**R_Sel**_. The constant 0x01 is used for increment and decrement operations.
 
