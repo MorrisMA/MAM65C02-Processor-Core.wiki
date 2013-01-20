@@ -41,11 +41,11 @@ WAI .asm 7 -- Waiting for Interrupt Instruction (NMI/IRQ)
 ```
 #### _STP_
 
-The _**STP**_ mode indicates that the M65C02 core has fetched and is currently executing a stop instruction. This mode can be used by external logic in a variety of ways. For example, external logic can use the _**STP**_ mode to start a watchdog time which will reset the processor when it times out.
+The _**STP**_ mode indicates that the M65C02 core has fetched and is currently executing a stop instruction. An example of how external logic may use this mode indication is that external logic can use the _**STP**_ mode to start a watchdog timer which will reset the processor when it times out. In safety critical applications the STP instruction could be used to signal a critical error, and to restart the system after recording that the error occurred.
 
 #### _INV_
 
-The _**INV**_ mode indicates that the M65C02 core has fetched and is currently executing an invalid instruction. This mode indication can be used by external logic in a variety of ways. For example, external logic can use _**INV**_ to generate an Non-Maskable Interrupt (NMI) so that the system can deal with the unexpected invalid instruction.
+The _**INV**_ mode indicates that the M65C02 core has fetched and is currently executing an invalid instruction. Safey critical systems, for example, can use _**INV**_ mode indicator to generate an Non-Maskable Interrupt (NMI) (or processor reset) so that the system can deal with the unexpected invalid instruction.
 
 #### _BRK_
 
@@ -53,11 +53,11 @@ The _**BRK**_ mode indicates that the M65C02 core has fetched and is currently e
 
 #### _JMP_
 
-The _**JMP**_ mode indicates that the M65C02 core is currently executing a jump operation of some kind. The _**JMP**_ mode is output whenever an instruction that affects program flow is being executed.
+The _**JMP**_ mode indicates that the M65C02 core is currently executing a jump operation of some kind. The _**JMP**_ mode is output whenever an instruction that affects program flow is being executed. This applies to all program flow control instructions such as Bcc, JMP, JSR, RTS, and RTI. But it also applies to the Rockwell BBRx/BBSx zp,rel instructions.
 
 #### _STK_
 
-The _**STK**_ mode indicates that the M65C02 core is executing an instruction that pushes to or pulls from the processor stack. 
+The _**STK**_ mode indicates that the M65C02 core is executing an instruction that pushes to or pulls from the processor stack. All push instructions, PHA/PHP/PHX/PHY, and pull instructions, PLA/PLP/PLX/PLY, assert the _**STK**_ mode. Since they assert _**JMP**_ or _**BRK**_ instead, JSR/RTS/RTI and BRK instructions, which do perform stack operations, do not assert the _**STK**_ mode.
 
 #### _INT_
 
@@ -77,16 +77,16 @@ The _**RMW**_ field indicates that the M65C02 core is executing an instruction t
 
 ## ALU_Op
 
-The _**ALU_Op**_ field controls the basic arithmetic and logic function of the M65C02 core ALU. The field is used to select the ALU functional unit the will perform the required arithmetic or logic operation. The M65C02 core ALU includes several distinct functional units:
+The _**ALU_Op**_ field controls the basic arithmetic and logic functional units of the M65C02 core ALU. The field is used to select the ALU functional unit the will perform the required arithmetic or logic operation. The M65C02 core ALU includes several distinct functional units:
 
 1. Logic Unit      - performs logic functions AND, ORA, and EOR
 2. Arithmetic Unit - performs arithmetic functions ADC/SBC, INC/INX/INY, DEC/DEX/DEY, and CMP/CPX,CPY
 3. Shift Unit      - performs shift functions ASL, LSR, ROL, and ROR
 4. Bit Unit        - performs bit function BIT, TRB, and TSB
 
-The four functional units listed above are the basic elements of a 65C02 ALU. The four Rockwell bit instructions are also supported, but since that support was added to the basic M65C02 ALU, the Rockwell bit instructions are supported by a dedicated functional unit controlled by another field in the fixed microprogram of the M65C02 core.
+The four functional units listed above are the basic elements of a 65C02 ALU. The four Rockwell bit instructions are also supported, but since that support was added to the basic M65C02 ALU, the Rockwell bit instructions are supported by a dedicated functional unit controlled by other fields in the fixed microprogram of the M65C02 core.
 
-The encoding of the _**ALU_Op**_ field is shown in the following table:
+With respect to the arithmetic unit, _**ALU_Op**_ only controls the selection of which of the two subunits to use, i.e. binary mode arithmetic unit or the decimal mode arithmetic unit. The actual control of the arithmetic subunits in terms of the operation to be performed, addition or subtraction, is essentially controlled by two other single bit fields of the fixed microprogram ROM: _**AU_Op**_, and _**CSel**_. _(These two fields will be discussed in more detail below.)_ The encoding of the _**ALU_Op**_ field is shown in the following table:
 
 ### Table 3: M65C02 Core _**ALU_Op**_ Field
 ```verilog
@@ -111,3 +111,12 @@ The _**ALU_Op**_ table also describes the operation performed by the more common
 
 ## Q_Sel
 
+The _**Q_Sel**_ field controls the left operand multiplexer of the M65C02 core's ALU. The following table provides the encoding of this control field:
+
+### Table 4: M65C02 Core Q Multiplexer Select
+```verilog
+QS_A .equ 0 -- Select A (default)
+QS_M .equ 1 -- Select M
+QS_X .equ 2 -- Select X
+QS_Y .equ 3 -- Select Y
+```
