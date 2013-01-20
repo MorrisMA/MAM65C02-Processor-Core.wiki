@@ -201,4 +201,12 @@ NVZC .equ 28 -- N <= ALU[7]; Z <= ~|ALU;     V <= OVF;  C <= COut;
 --     .equ 30 -- Reserved
 PSW  .equ 31 -- P <= M;
 ```
+As can be seen by examining **Table 7** above, the _**CCSel**_ is organized into logical groups of eight values. In some of these groups, all of the possible values are used, and in other groups they are not. 
 
+The use of the values 4 through 7 to encode the control of the Rockwell functional unit, which will be discussed in more detail in a later section, is a demonstration of the power of microprogramming as used to implement the M65C02 core. Without substantial changes to the source files, the _**ALU_Op**_ field could not be easily expanded to support the additional instructions represented by the Rockwell instructions. Overloading the _**CCSel**_ field was easy, and because it also controls the **CC_Out** signal that controls the branch instructions, it isn't too unrelated to the function being added.
+
+## Opcode
+
+The _**Opcode**_ field was unused until the Rockwell instructions were added to the instruction repertoire of the M65C02 core. Before the Rockwell instructions, the _**Opcode**_ field was used to encode the instruction opcode simply to round out the fixed microprogram ROM size to 32 bits. Most bock RAMs in RAM-based FPGAs support a variety of width and depth configurations up to the maximum size of the RAM block, which are generally specified in terms of bits. For the target devices used during the development of the M65C02 core, the width and depth configuration of the RAMs is 512 x 36. Since 36 bits of width is a bit unusual except a 32 data bits plus 4 parity bits, the M65C02 targets a size of 512 x 32 for both microprogram memories, but the most significant address line of the fixed microprogram ROM is tied off by the synthesis tools.
+
+With the addition of the Rockwell instructions, the _**Opcode**_ field is used to encode the bit masks required by these instructions. Since the normal BIT/TRB/TSB instructions use the accumulator as the bit mask source, another bit mask source was required in order to support the Rockwell instructions. Since the _**Opcode**_ field was defined as 8 bits in width, this field to directly provide an unencoded bit mask to the Rockwell functional unit. The unencoded bit mask approach uses more bits, but it saves several logic levels since the required bit mask is directly encoded in the fixed microprogram ROM.
