@@ -2,7 +2,6 @@
 [Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Microprogram-Architecture)
 [Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Variable-Microprogram-ROM)
 
-
 # Introduction
 
 The fixed microprogram of the M65C02 core is essentially half of the instruction decoder for the M65C02 core. A second instruction decoder is included in the variable microprogram of the M65C02 core. The M65C02's fixed microprogram provides the fixed control and status fields of each instruction. As a result, the fixed microprogram provides a single 32-bit microprogram word (microword) which is selected once per instruction when the instruction is fetched. It is updated when the instruction fetch cycle completes, and is held in a register until the next instruction's opcode is fetched by the variable microprogram of the M65C02 core.
@@ -109,11 +108,11 @@ CMP .equ 15 -- ALU <=  Q + ~M + 1; N <= ALU[7];            Z <= ~|ALU;     C <= 
 ```
 The _**ALU_Op**_ table also describes the operation performed by the more commonly used 65C02 instructions. There are special cases, like the BIT #imm instruction which only modifies the Z flag instead of the N, V, and Z flags as indicated in the _**ALU_Op**_ table above. Another field, the _**CCSel**_ field describe later on this page actually controls which flag registers are updated by each instruction. Similarly, the actual implementation of the ALU incorporates two separate units for performing addition: the binary arithmetic unit (AU), and the BCD mode arithmetic unit (DU). The binary unit is used for most arithmetic except in the case of the ADC and SBC instructions. In the case of these two instructions, the D flag in the Processor status word (P) determines whether the binary arithmetic unit or the BCD arithmetic unit will be used.
 
-## Q_Sel
+## QSel
 
-The _**Q_Sel**_ field controls the left operand multiplexer of the M65C02 core's ALU. The following table provides the encoding of this control field:
+The _**QSel**_ field controls the left operand multiplexer of the M65C02 core's ALU. The following table provides the encoding of this control field:
 
-### Table 4: M65C02 Core Q Multiplexer Select
+### Table 4: M65C02 Core _QSel_ Field Encoding
 ```verilog
 QS_A .equ 0 -- Select A (default)
 QS_M .equ 1 -- Select M
@@ -122,7 +121,84 @@ QS_Y .equ 3 -- Select Y
 ```
 The _**QS_M**_ selection refers to the registered memory input, and _**QS_A**_, _**QS_X**_, and **QS_Y**_ refer to M65C02 Accumulator, Pre-Index Register, and the Post-Index Register, respectively.
 
-## R_Sel
+## RSel
 
-The _**R_Sel**_ field control the right operand multiplexer of the M65C02 core's ALU, and selects either the registered memory input or the constant 0x01. For most instructions, the registered memory input is the desired input, and for that reason, the registered memory input value is selected using a value of 0 for _**R_Sel**_. The constant 0x01 is used for increment and decrement operations.
+The _**RSel**_ field control the right operand multiplexer of the M65C02 core's ALU, and selects either the registered memory input or the constant 0x01. For most instructions, the registered memory input is the desired input, and for that reason, the registered memory input value is selected using a value of 0 for _**RSel**_. The constant 0x01 is used for increment and decrement operations.
+
+## AU_Mode
+
+The _**AU_Mode**_ field determines the operation performed by the subunits of the arithmetic unit: 0 - addition; 1 - subtraction. Essentially, _**AU_Mode**_ directly controls the Exclusive-OR gate on the right operand input of the arithmetic unit. If _**AU_Mode**_ is a logic 1, then the right operand is complemented, and the  arithmetic subunit, binary adder or BCD adder, performs a 1's complement subtraction of the right operand from the left operand. All 65C02 processors perform arithmetic subtraction as a 1's complement operation. It is for this reason that the carry flag in the processor status word P must be set before an SBC instruction is performed. Setting the carry flag before a subtraction instruction essentially converts the 1's complement subtraction into a 2's complement subtraction.
+
+## CSel
+
+The _**CSel**_ field controls the carry input signal into the arithmetic subunits of the M65C02 core's ALU. _**CSel**_ is used for INC/INX/INY and DEC/DEX/DEY instructions. For these instructions, _**CSel**_ is asserted which forces the carry input of the binary arithmetic unit to be equal to the _**AU_Mode**_ signal. When _**CSel**_ is a logic 1 and _**AU_Mode**_ is a logic 1, the binary arithmetic unit performs a decrement by one because _**R_Sel**_ will be selecting the 0x01 constant as the right operand and _**AU_Mode**_ is forcing a 1's complement, or driving a 0xFE (-2) into right operand port of the binary arithmetic subunit. _(_**CSel**_ forces carry in as _**AU_Mode**_ which converts the -2 right operand into a -1 right operand.)_ When _**CSel**_ is a logic 1 and _**AU_Mode**_ is a logic 0, the binary arithmetic subunit performs an increment by one because _**R_Sel**_ is selecting the 0x01 constant as the right operand and it is not complemented by _**AU_Mode**_.
+
+## WSel
+
+The _**WSel**_ field, along with a variable microprogram field, controls which of the ALU registers is written during the execution cycle. The following table defines the encoding of the _**WSel**_ field:
+
+### Table 5: M65C02 Core _WSel_ Field Encoding
+```verilog
+WS_A .equ 1 -- Write Accumulator (Binary)
+WS_X .equ 2 -- Write X (Pre-Index Register)
+WS_Y .equ 3 -- Write Y (Post-Index Register)
+WS_S .equ 5 -- Write S (Stack Pointer)
+WS_P .equ 6 -- Write P (Processor Status Word)
+```
+If the _**WSel**_ field is set to 0 or 7, then this is an indication that the write operation will be targeting memory. That is, the instruction is either a _**RMW**_ instruction, or it is a write only instruction such as STZ abs.
+
+## OSel
+
+The _**OSel**_ field controls the output multiplexer of the M65C02 core's ALU. It selects what internal ALU register, A, X, Y, or P, to drive onto the ALU's output bus. The following table defines the encoding of the _**OSel**_ field:
+
+### Table 6: M65C02 Core _OSel_ Field Encoding
+```verilog
+OS_A .equ 1 -- Output Accumulator
+OS_X .equ 2 -- Output X
+OS_Y .equ 3 -- Output Y
+OS_Z .equ 4 -- Output Zero (0)
+OS_S .equ 5 -- Output S (Stack Pointer)
+OS_P .equ 6 -- Output P (Processor Status Word)
+OS_M .equ 7 -- Output M (Transfer)
+```
+Note that the encodings of **Table 6** and **Table 5** are compatible. Using a common encoding scheme for input and output control fields is a common theme/feature of the M65C02 core's microprogramming architecture.
+
+## CCSel
+
+The _**CCSel**_ has several control functions. First, it serves to select the condition code used for conditional (and unconditional) branches and for the Rockwell bit test and branch instructions (BBRx/BBSx). Second, it controls the writes of the bits in P which may set or cleared by specific instructions in the 6502/65C02 instruction set: SEC, CLC, SEI, CLI, SED, CLD, and CLV. Thirdly, _**CCSel**_ controls the updating of the flags during instruction execution. Finally, _**CCSel**_ control writing the P when writes are not otherwise enabled using the _**WSel**_ field.
+
+There is another purpose of _**CCSel**_ and that is controlling the Rockwell functional unit mentioned above. Since the Rockwell instructions were added late in the design and implementation of the M65C02 core, the functionality represented by the Rockwell instructions did not map well to the implementation of the M65C02 ALU when those instructions were being added. As can be seen in **Table 6**, there remain some unused encodings for _**CCSel**_. Prior to adding the Rockwell instructions, there were 10 unused encodings. After adding the Rockwell instructions to the _**CCSel**_ encodings, it was determined that the remaining 6 encodings are sufficient to handle current and future requirements. Thus, the following table defines the encodings of the _**CCSel**_ field:
+
+### Table 7: M65C02 _CCSel_ Field Encoding
+```verilog
+SMBx .equ 4  -- Rockwell SMBx
+RMBx .equ 5  -- Rockwell RMBx
+BBSx .equ 6  -- Rockwell BBSx
+BBRx .equ 7  -- Rockwell BBRx
+--
+CC   .equ 8  -- CC_Out = ~C;
+CS   .equ 9  -- CC_Out =  C;
+NE   .equ 10 -- CC_Out = ~Z;
+EQ   .equ 11 -- CC_Out =  Z;
+VC   .equ 12 -- CC_Out = ~V;
+VS   .equ 13 -- CC_Out =  V;
+PL   .equ 14 -- CC_OUT = ~N;
+MI   .equ 15 -- CC_Out =  N;
+CLC  .equ 16 -- C <= 0;
+SEC  .equ 17 -- C <= 1;
+CLI  .equ 18 -- I <= 0;
+SEI  .equ 19 -- I <= 1;
+CLD  .equ 20 -- D <= 0;
+SED  .equ 21 -- D <= 1;
+CLV  .equ 22 -- V <= 0;
+BRK  .equ 23 -- B <= 1;
+Z    .equ 24 -- Z <= ~|(A & M);
+NZ   .equ 25 -- N <= ALU[7]; Z <= ~|ALU;
+NZC  .equ 26 -- N <= ALU[7]; Z <= ~|ALU;                C <= COut
+NVZ  .equ 27 -- N <= M[7];   Z <= ~|(A & M); V <= M[6];
+NVZC .equ 28 -- N <= ALU[7]; Z <= ~|ALU;     V <= OVF;  C <= COut;
+--     .equ 29 -- Reserved
+--     .equ 30 -- Reserved
+PSW  .equ 31 -- P <= M;
+```
 
