@@ -107,3 +107,7 @@ TRB .equ 13 -- ALU <=  M & ~A;                             Z <= ~|(A & M);
 TSB .equ 14 -- ALU <=  M |  A;                             Z <= ~|(A & M);
 CMP .equ 15 -- ALU <=  Q + ~M + 1; N <= ALU[7];            Z <= ~|ALU;     C <= COut
 ```
+The _**ALU_Op**_ table also describes the operation performed by the more commonly used 65C02 instructions. There are special cases, like the BIT #imm instruction which only modifies the Z flag instead of the N, V, and Z flags as indicated in the _**ALU_Op**_ table above. Another field, the _**CCSel**_ field describe later on this page actually controls which flag registers are updated by each instruction. Similarly, the actual implementation of the ALU incorporates two separate units for performing addition: the binary arithmetic unit (AU), and the BCD mode arithmetic unit (DU). The binary unit is used for most arithmetic except in the case of the ADC and SBC instructions. In the case of these two instructions, the D flag in the Processor status word (P) determines whether the binary arithmetic unit or the BCD arithmetic unit will be used.
+
+## Q_Sel
+
