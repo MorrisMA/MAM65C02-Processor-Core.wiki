@@ -120,3 +120,9 @@ QS_M .equ 1 -- Select M
 QS_X .equ 2 -- Select X
 QS_Y .equ 3 -- Select Y
 ```
+The _**QS_M**_ selection refers to the registered memory input, and _**QS_A**_, _**QS_X**_, and **QS_Y**_ refer to M65C02 Accumulator, Pre-Index Register, and the Post-Index Register, respectively.
+
+## R_Sel
+
+The _**R_Sel**_ field selects either the registered memory input or the constant 0x01. For most instructions, the registered memory input is the desired input, and for that reason, the registered memory input value is selected using a value of 0 for _**R_Sel**_. The constant 0x01 is used for increment and decrement operations.
+
