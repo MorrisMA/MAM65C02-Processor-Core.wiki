@@ -27,7 +27,7 @@ Opcode  .def 8 -- Instruction Opcode
 
 The type of instruction cycle that the M65C02 core is performing is provided by the _**Mode**_ field. The M65C02 core indicates to external logic the type of cycle of the current instruction using this field. This field is intended to allow the M65C02 core's user to develop custom logic external to the M65C02 core that can modify the behavior of his 65C02 implementation based on the instruction mode that this field indicates.
 
-### Table 2: M65C02 Core Mode
+### Table 2: M65C02 Core _Mode_ Field
 ```verilog
 STP .asm 0 -- Stop Processor Instruction
 INV .asm 1 -- Invalid Instruction
