@@ -27,7 +27,7 @@ Opcode  .def 8 -- Instruction Opcode
 
 The type of instruction cycle that the M65C02 core is performing is provided by the _**Mode**_ field. The M65C02 core indicates to external logic the type of cycle of the current instruction using this field. This field is intended to allow the M65C02 core's user to develop custom logic external to the M65C02 core that can modify the behavior of his 65C02 implementation based on the instruction mode that this field indicates.
 
-### Table 2: M65C02 Core _Mode_ Field
+### Table 2: M65C02 Core _Mode_ Field Encoding
 ```verilog
 STP .asm 0 -- Stop Processor Instruction
 INV .asm 1 -- Invalid Instruction
@@ -87,7 +87,7 @@ The four functional units listed above are the basic elements of a 65C02 ALU. Th
 
 With respect to the arithmetic unit, _**ALU_Op**_ only controls the selection of which of the two subunits to use, i.e. binary mode arithmetic unit or the decimal mode arithmetic unit. The actual control of the arithmetic subunits in terms of the operation to be performed, addition or subtraction, is essentially controlled by two other single bit fields of the fixed microprogram ROM: _**AU_Op**_, and _**CSel**_. _(These two fields will be discussed in more detail below.)_ The encoding of the _**ALU_Op**_ field is shown in the following table:
 
-### Table 3: M65C02 Core _**ALU_Op**_ Field
+### Table 3: M65C02 Core _ALU_Op_ Field Encoding
 ```verilog
 XFR .equ 0  -- ALU <= {OSel: 0, A, X, Y, P, S, M}
 AND .equ 1  -- ALU <= A & M;       N <= ALU[7];            Z <= ~|ALU;
