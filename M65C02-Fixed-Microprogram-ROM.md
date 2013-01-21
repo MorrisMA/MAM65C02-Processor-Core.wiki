@@ -4,13 +4,13 @@
 
 ## Introduction
 
-The fixed microprogram of the M65C02 core is essentially half of the instruction decoder for the M65C02 core. A second instruction decoder is included in the variable microprogram of the M65C02 core. The M65C02's fixed microprogram provides the fixed control and status fields of each instruction. As a result, the fixed microprogram provides a single 32-bit microprogram word (microword) which is selected once per instruction when the instruction is fetched. It is updated when the instruction fetch cycle completes, and is held in a register until the next instruction's opcode is fetched by the variable microprogram of the M65C02 core.
+The fixed microprogram ROM of the M65C02 core is essentially half of the instruction decoder for the M65C02 core. A second instruction decoder is included in the variable microprogram ROM of the M65C02 core. _(The instruction decoder in the variable microprogram ROM essentially jumps directly into the first microprogram state of an instruction. If the instruction is a single cycle instruction, then that variable microprogram ROM state executes the instruction and fetches the next instruction.)_ The M65C02's fixed microprogram ROM provides the fixed control and status fields of each instruction. As a result, the fixed microprogram ROM provides a single 32-bit microprogram word (microword) which is selected once per instruction when the instruction is fetched. It is updated when the instruction fetch cycle completes, and is held in a register until the next instruction's opcode is fetched by the variable microprogram of the M65C02 core.
 
-The fixed microprogram of the M65C02 core has the following format which is defined from msb to lsb:
+The fixed microprogram ROM of the M65C02 core has the following format which is defined from msb to lsb (shown top to bottom in the following table):
 
 ### Table 1: M65C02 Fixed Microprogram Format
 ```verilog
-Mode    .def 3 -- Instruction (Addressing Mode)
+Mode    .def 3 -- Instruction (Addressing) Mode
 RMW     .def 1 -- Read-Modify-Write Instruction Type Field
 ALU_OP  .def 4 -- ALU Operation
 QSel    .def 2 -- ALU Q Operand Select
@@ -40,11 +40,11 @@ WAI .asm 7 -- Waiting for Interrupt Instruction (NMI/IRQ)
 ```
 #### _STP_
 
-The _**STP**_ mode indicates that the M65C02 core has fetched and is currently executing a stop instruction. An example of how external logic may use this mode indication is that external logic can use the _**STP**_ mode to start a watchdog timer which will reset the processor when it times out. In safety critical applications the STP instruction could be used to signal a critical error, and to restart the system after recording that the error occurred.
+The _**STP**_ mode indicates that the M65C02 core has fetched and is currently executing a stop instruction. The _**STP**_ mode indication could be used to start a watchdog timer which will reset the processor when it times out, or in a safety critical application, the _**STP**_ mode indication could be used to signal a critical error and to restart the system after recording the error.
 
 #### _INV_
 
-The _**INV**_ mode indicates that the M65C02 core has fetched and is currently executing an invalid instruction. Safey critical systems, for example, can use _**INV**_ mode indicator to generate an Non-Maskable Interrupt (NMI) (or processor reset) so that the system can deal with the unexpected invalid instruction.
+The _**INV**_ mode indicates that the M65C02 core has fetched and is currently executing an invalid instruction. For example, an _**INV**_ mode indication can be used to generate an Non-Maskable Interrupt (NMI) (or processor reset) so that the system can deal with the unexpected condition.
 
 #### _BRK_
 
@@ -56,11 +56,11 @@ The _**JMP**_ mode indicates that the M65C02 core is currently executing a jump 
 
 #### _STK_
 
-The _**STK**_ mode indicates that the M65C02 core is executing an instruction that pushes to or pulls from the processor stack. All push instructions, PHA/PHP/PHX/PHY, and pull instructions, PLA/PLP/PLX/PLY, assert the _**STK**_ mode. Since they assert _**JMP**_ or _**BRK**_ instead, JSR/RTS/RTI and BRK instructions, which do perform stack operations, do not assert the _**STK**_ mode.
+The _**STK**_ mode indicates that the M65C02 core is executing a stack push, PHA/PHX/PHY/PHP, or a stack pull, PLA/PLX/PLY/PLP, instruction. Since they assert _**JMP**_ or _**BRK**_ instead, BRK/JSR/RTS/RTI instructions, which do perform stack operations, do not assert the _**STK**_ mode.
 
 #### _INT_
 
-The _**INT**_ mode indicates that the M65C02 core is executing an instruction that requires no external memory cycles. The _**INT**_ mode asserted by single byte instructions such as SEC (Set Carry Flag), INC A (Increment Accumulator), CLI (Clear Interrupt Mask), etc.
+The _**INT**_ mode indicates that the M65C02 core is executing an instruction that requires no external memory cycles. The _**INT**_ mode inidication is asserted by single byte instructions such as SEC (Set Carry Flag), INC A (Increment Accumulator), CLI (Clear Interrupt Mask), etc.
 
 #### _MEM_
 
@@ -68,7 +68,7 @@ The _**MEM**_ mode indicates that the M65C02 core is executing an instruction th
 
 #### _WAI_
 
-The _**WAI**_ mode indicates that the M65C02 core is executing the WAit for Interrupt instruction. The user can implement external logic to terminate this instruction in the event that an NMI or a maskable Interrupt ReQuest (IRQ) is not asserted within a define amount of time. This capability may be required in safety critical systems where waiting indefinitely would not desirable. _(Note that the M65C02 core implements the full behavior of the WAI instruction, and a change of state of IRQ when interrupts are not enabled will cause the WAI instruction to terminate and execute the next sequential instruction. Thus, a _**WAI**_ mode indication can be used to start a timer that will terminate the instruction under conditions defined by the M65C02 core's user.
+The _**WAI**_ mode indicates that the M65C02 core is executing the WAit for Interrupt instruction. The user can implement external logic to terminate this instruction in the event that an NMI or a maskable Interrupt ReQuest (IRQ) is not asserted within a define amount of time. This capability may be required in safety critical systems where waiting indefinitely would not desirable. _(Note that the M65C02 core implements the full behavior of the WAI instruction, and a change of state of IRQ when interrupts are not enabled will cause the WAI instruction to terminate and execute the next sequential instruction. Thus, a **WAI** mode indication can be used to start a timer that will terminate the instruction under conditions defined by the M65C02 core's user.)_
 
 ## RMW
 
@@ -76,16 +76,16 @@ The _**RMW**_ field indicates that the M65C02 core is executing an instruction t
 
 ## ALU_Op
 
-The _**ALU_Op**_ field controls the basic arithmetic and logic functional units of the M65C02 core ALU. The field is used to select the ALU functional unit the will perform the required arithmetic or logic operation. The M65C02 core ALU includes several distinct functional units:
+The _**ALU_Op**_ field controls the basic arithmetic and logic functional units of the M65C02 core ALU. The field is used to select the ALU functional unit the will perform the required arithmetic or logic operation. The M65C02 core's ALU includes several distinct functional units:
 
 1. Logic Unit      - performs logic functions AND, ORA, and EOR
 2. Arithmetic Unit - performs arithmetic functions ADC/SBC, INC/INX/INY, DEC/DEX/DEY, and CMP/CPX,CPY
 3. Shift Unit      - performs shift functions ASL, LSR, ROL, and ROR
 4. Bit Unit        - performs bit function BIT, TRB, and TSB
 
-The four functional units listed above are the basic elements of a 65C02 ALU. The four Rockwell bit instructions are also supported, but since that support was added to the basic M65C02 ALU, the Rockwell bit instructions are supported by a dedicated functional unit controlled by other fields in the fixed microprogram of the M65C02 core.
+The four functional units listed above are the basic elements of a 65C02 ALU. _(The four Rockwell bit instructions are also supported, but since that support was added to the basic M65C02 ALU, the Rockwell bit instructions are supported by a dedicated functional unit controlled by other fields in the fixed microprogram ROM of the M65C02 core.)_
 
-With respect to the arithmetic unit, _**ALU_Op**_ only controls the selection of which of the two subunits to use, i.e. binary mode arithmetic unit or the decimal mode arithmetic unit. The actual control of the arithmetic subunits in terms of the operation to be performed, addition or subtraction, is essentially controlled by two other single bit fields of the fixed microprogram ROM: _**AU_Op**_, and _**CSel**_. _(These two fields will be discussed in more detail below.)_ The encoding of the _**ALU_Op**_ field is shown in the following table:
+With respect to the arithmetic unit, _**ALU_Op**_ only controls the selection of which of the two subunits to use, i.e. binary mode arithmetic unit or the decimal mode arithmetic unit. The actual control of the arithmetic subunits in terms of the operation to be performed, addition/increment and subtraction/decrement, is essentially controlled by two other single bit fields of the fixed microprogram ROM: _**AU_Op**_, and _**CSel**_. _(These two fields will be discussed in more detail below.)_ The encoding of the _**ALU_Op**_ field is shown in the following table:
 
 ### Table 3: M65C02 Core _ALU_Op_ Field Encoding
 ```verilog
@@ -127,11 +127,11 @@ The _**RSel**_ field controls the right operand multiplexer of the M65C02 core's
 
 ## AU_Mode
 
-The _**AU_Mode**_ field determines the operation performed by the subunits of the arithmetic unit: 0 - addition; 1 - subtraction. Essentially, _**AU_Mode**_ directly controls the Exclusive-OR gate on the right operand input of the arithmetic unit. If _**AU_Mode**_ is a logic 1, then the right operand is complemented, and the arithmetic subunit, binary adder or BCD adder, performs a 1's complement subtraction of the right operand from the left operand. All 65C02 processors perform arithmetic subtraction as a 1's complement operation. It is for this reason that the carry flag in the processor status word **P** must be set before an SBC instruction is performed. Setting the carry flag before a subtraction instruction essentially converts the 1's complement subtraction into a 2's complement subtraction.
+The _**AU_Mode**_ field determines the operation performed by the subunits of the arithmetic unit: 0 - addition; 1 - subtraction. Essentially, _**AU_Mode**_ directly controls the Exclusive-OR gate on the right operand input of the arithmetic unit. If _**AU_Mode**_ is a logic 1, then the right operand is complemented, and the arithmetic subunit, binary adder or BCD adder, performs a 1's complement subtraction of the right operand from the left operand. All 65C02 processors perform arithmetic subtraction as a 1's complement operation. It is for this reason that the carry flag in the processor status word **P** must be set before an SBC instruction is performed. Setting the carry flag before a subtraction instruction essentially converts the 1's complement subtraction into a 2's complement subtraction. _(This feature of the 6502 ALU is what enables multi-precision addition and subtraction without resorting to two different addition and subtraction instructions. Other competing 8-bit processors, like the Intel i8080/i8051, Zilog Z80, and Motorola MC6800, have an ADD (SUB) instruction that ignores the value of the carry flag and is used for single precision addition (subtraction), and an ADC (SBC/SBB) instruction includes the carry flag in the addition (subtraction) operation and thereby propagates the carry across byte boundaries for multi-precision arithmetic. The 6502 only has general purpose add/subtract instructions, but the 6502 provides its add/subtract instructions with more addressing modes. The restriction is that the 6502 requires that the carry flag be set/cleared before any add/subtract operations take place. Thus, the 6502 trades less addressing modes and multiple specialized add/subtract instructions for more addressing modes and general purpose add/subtract instructions.)_
 
 ## CSel
 
-The _**CSel**_ field controls the carry input signal into the arithmetic subunits of the M65C02 core's ALU. _**CSel**_ is used for INC/INX/INY and DEC/DEX/DEY instructions. For these instructions, _**CSel**_ is asserted, ant this forces the carry input of the binary arithmetic unit to be equal to the _**AU_Mode**_ signal. When _**CSel**_ is a logic 1 and _**AU_Mode**_ is a logic 1, the binary arithmetic unit performs a decrement by one because _**R_Sel**_ will be selecting the 0x01 constant as the right operand and _**AU_Mode**_ is forcing a 1's complement, or driving a 0xFE (-2) into right operand port of the binary arithmetic subunit. _(_**CSel**_ forces carry in as _**AU_Mode**_ which converts the -2 right operand into a -1 right operand.)_ When _**CSel**_ is a logic 1 and _**AU_Mode**_ is a logic 0, the binary arithmetic subunit performs an increment by one because _**R_Sel**_ is selecting the 0x01 constant as the right operand and it is not complemented by _**AU_Mode**_.
+The _**CSel**_ field controls the carry input signal into the arithmetic subunits of the M65C02 core's ALU. _**CSel**_ is used for INC/INX/INY and DEC/DEX/DEY instructions. For these instructions, _**CSel**_ is asserted, ant this forces the carry input of the binary arithmetic unit to be equal to the _**AU_Mode**_ signal. When _**CSel**_ is a logic 1 and _**AU_Mode**_ is a logic 1, the binary arithmetic unit performs a decrement by one because _**R_Sel**_ will be selecting the 0x01 constant as the right operand and _**AU_Mode**_ is forcing a 1's complement, or driving a 0xFE (-2) into right operand port of the binary arithmetic subunit. _(In this case, the carry input is forced by **CSel** to the value of **AU_Mode**, 1, which converts the -2 (0xFE) right operand into a -1 right operand.)_ When _**CSel**_ is a logic 1 and _**AU_Mode**_ is a logic 0, the binary arithmetic subunit performs an increment by one because _**R_Sel**_ is selecting the 0x01 constant as the right operand and it is not complemented by _**AU_Mode**_. _(In this case, the carry input is forced by **CSel** to the value of **AU_Mode**, 0, which does not affect the constant 0x01 driven onto the right operand by **RSel**.)_
 
 ## WSel
 
@@ -145,7 +145,7 @@ WS_Y .equ 3 -- Write Y (Post-Index Register)
 WS_S .equ 5 -- Write S (Stack Pointer)
 WS_P .equ 6 -- Write P (Processor Status Word)
 ```
-If the _**WSel**_ field is set to 0 or 7, then this is an indication that the write operation will be targeting memory. That is, the instruction is either a _**RMW**_ instruction, or it is a write only instruction such as STZ abs.
+If the _**WSel**_ field is set to 0 or 7, then this is an indication that the write operation will be targeting memory. That is, the instruction is either a _**RMW**_ instruction, or it is a write-only instruction such as STA (zp) or STZ abs.
 
 ## OSel
 
@@ -165,9 +165,11 @@ Note that the encodings of **Table 6** and **Table 5** are compatible. Using a c
 
 ## CCSel
 
-The _**CCSel**_ has several control functions. First, it serves to select the condition code used for conditional (and unconditional) branches and for the Rockwell bit test and branch instructions (BBRx/BBSx). Second, it controls the writes of the bits in P which may set or cleared by specific instructions in the 6502/65C02 instruction set: SEC, CLC, SEI, CLI, SED, CLD, and CLV. Thirdly, _**CCSel**_ controls the updating of the flags during instruction execution. Finally, _**CCSel**_ control writing the P when writes are not otherwise enabled using the _**WSel**_ field.
+The _**CCSel**_ has several control functions. First, it serves to select the condition code used for conditional (and unconditional) branches and for the Rockwell bit test and branch instructions (BBRx/BBSx). Second, it controls the writes of the bits in P which may set or cleared by specific instructions in the 6502/65C02 instruction set: SEC, CLC, SEI, CLI, SED, CLD, and CLV. Third, _**CCSel**_ controls the updating of the flags, **N**, **V**, **Z**, and **C**, during instruction execution. Fourth, _**CCSel**_ field controls when **P** is written when writes are not otherwise enabled using the _**WSel**_ field.
 
-There is another purpose of _**CCSel**_ and that is controlling the Rockwell functional unit mentioned above. Since the Rockwell instructions were added late in the design and implementation of the M65C02 core, the functionality represented by the Rockwell instructions did not map well to the implementation of the M65C02 ALU when those instructions were being added. As can be seen in **Table 7**, there remain some unused encodings for _**CCSel**_. Prior to adding the Rockwell instructions, there were 10 unused encodings. After adding the Rockwell instructions to the _**CCSel**_ encodings, it was determined that the remaining 6 encodings are sufficient to handle current and future requirements. Thus, the following table defines the encodings of the _**CCSel**_ field:
+Finally, the _**CCSel**_ field controls the operation of the Rockwell functional unit. When the Rockwell instructions were added to the M65C02 core, the required functionality did not map into the existing M65C02 ALU functional units. Thus, a separate functional unit was added to the existing M65C02 core ALU, and its control was provided by previously unused codes of the _**CCSel**_ field. As can be seen in **Table 7**, even after adding the Rockwell instructions, there remain unused codes in the _**CCSel**_ field.
+
+The following table defines the encoding of the _**CCSel**_ field:
 
 ### Table 7: M65C02 _CCSel_ Field Encoding
 ```verilog
@@ -192,7 +194,7 @@ CLD  .equ 20 -- D <= 0;
 SED  .equ 21 -- D <= 1;
 CLV  .equ 22 -- V <= 0;
 BRK  .equ 23 -- B <= 1;
-Z    .equ 24 -- Z <= ~|(A & M);
+Z    .equ 24 --              Z <= ~|(A & M);
 NZ   .equ 25 -- N <= ALU[7]; Z <= ~|ALU;
 NZC  .equ 26 -- N <= ALU[7]; Z <= ~|ALU;                C <= COut
 NVZ  .equ 27 -- N <= M[7];   Z <= ~|(A & M); V <= M[6];
@@ -207,6 +209,4 @@ The use of the values 4 through 7 to encode the control of the Rockwell function
 
 ## Opcode
 
-The _**Opcode**_ field was unused until the Rockwell instructions were added to the instruction repertoire of the M65C02 core. Before the Rockwell instructions, the _**Opcode**_ field was used to encode the instruction opcode simply to round out the fixed microprogram ROM size to 32 bits. Most bock RAMs in RAM-based FPGAs support a variety of width and depth configurations up to the maximum size of the RAM block, which are generally specified in terms of bits. For the target devices used during the development of the M65C02 core, the width and depth configuration of the RAMs is 512 x 36. Since 36 bits of width is a bit unusual except as 32 data bits plus 4 parity bits, the M65C02 targets a size of 512 x 32 for both microprogram memories, but the most significant address line of the fixed microprogram ROM and the "parity" bits are tied off by the synthesis tools.
-
-With the addition of the Rockwell instructions, the _**Opcode**_ field is used to encode the bit masks required by these instructions. Since the normal BIT/TRB/TSB instructions use the accumulator as the bit mask source, another bit mask source was required in order to support the Rockwell instructions. Since the _**Opcode**_ field was defined as 8 bits in width, this field to directly provide an unencoded bit mask to the Rockwell functional unit. The unencoded bit mask approach uses more bits, but it saves several logic levels since the required bit mask is directly encoded in the fixed microprogram ROM.
+The _**Opcode**_ field was unused until the Rockwell instructions were added to the instruction repertoire of the M65C02 core. Before the Rockwell instructions, the _**Opcode**_ field was used to encode the instruction opcode simply to round out the fixed microprogram ROM size to 32 bits. With the addition of the Rockwell instructions, the _**Opcode**_ field is used to encode the bit masks required by these instructions. Since the normal BIT/TRB/TSB instructions use the accumulator as the bit mask source, another bit mask source was required in order to support the Rockwell instructions. Since the _**Opcode**_ field was defined as 8 bits in width, this field to directly provide an unencoded bit mask to the Rockwell functional unit. The unencoded bit mask approach uses more bits, but it saves several logic levels since the required bit mask is directly encoded in the fixed microprogram ROM. _(Most bock RAMs in RAM-based FPGAs support a variety of width and depth configurations up to the maximum size of the RAM block, which are generally specified in terms of bits. For the target devices used during the development of the M65C02 core, the width and depth configuration of the RAMs is 512 x 36. Since 36 bits of width is a bit unusual except as 32 data bits plus 4 parity bits, the M65C02 targets a size of 512 x 32 for both microprogram memories, but the most significant address line of the fixed microprogram ROM and the "parity" bits are tied off by the synthesis tools.)_ 
