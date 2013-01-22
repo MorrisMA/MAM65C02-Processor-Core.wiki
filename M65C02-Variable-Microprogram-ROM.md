@@ -118,6 +118,7 @@ WR .equ 1 -- Bus Operand Write
 RD .equ 2 -- Bus Operand Read
 IF .equ 3 -- Bus Instruction Fetch
 ```
+The control codes provided by the _**IO_Cntl**_ field can be used to separate the program and data spaces. The _**IF**_ operation is used to fetch the opcode and any operands part of an instruction. The _**RD**_ and _**WR**_ operations are used exclusively to read or write data memory.
 
 ### _DIO_Cntl_
 
@@ -136,6 +137,7 @@ PCH .equ 1 -- DO <= PCH
 PCL .equ 2 -- DO <= PCL
 PSW .equ 3 -- DO <= PSW (P)
 ```
+With only one address bus, _**NA**_, the _**DIO_Cntl**_ can be shared between input and output, but the input registers and the output registers are somewhat related in order to provide some mnemonic aids to the microprogram developer: PCH <= OP2, and PCL <= OP1.
 
 ### _Stk_Cntl_
 
@@ -146,3 +148,29 @@ The _**Stk_Cntl**_ field controls the operation of the stack pointer logic. As i
 Psh .equ 2 -- S <= S - 1
 Pop .equ 3 -- S <= S + 1
 ```
+The  _**Stk_Cntl**_ field operations, _**Psh**_ and _**Pop**_, do not indicate the actually timing associated with the actions specified in **Table 8**. In a standard 6502, the stack pointer points to the next free location on the stack in Page 1. This means that when a value is pushed onto the stack, the stack pointer **S** is pointing to the memory location to which the value should be written; following the write, **S** is decremented.
+
+The reverse condition applies when a value is pulled from the stack. In a stack pull operation, the stack pointer must first be incremented, and then that memory location is read and written into the register to which the instruction refers. Since the value to which **S** points to at the completion of a stack pull has been read and stored in register, **SS** after a stack pull points to the next free location on the stack.
+
+The M65C02 core includes an additional adder to provide the pre-increment operation required for a stack pull. **SS** is incremented or decremented on the clock cycle following the stack push or pull operation as indicated by the code in the _**Stk_Cntl**_ field. However, the current value of **SS** is not presented to _**NA**_ when the _**NA_Cntl**_ _**Stk**_ operation code is used. Instead, the current value of **S** is used if a push operation is to be performed, and the current value of **SS** plus 1 is used if a pull operation is to be performed. In this manner, the M65C02 core saves a clock cycle during stack push and pull operations. The extra output data path adder used during pull operations and the pipelined up/down counter used for **S** provides the necessary parallelism to eliminate the pre-increment cycle and the post-decrement cycle needed by standard 6502/65C02 cores.
+
+## _RegWE_Cntl_
+
+The _**RegWE_Cntl**_ field, coupled with the _**WSel**_ field of the fixed microprogram, controls the write enables to registers of the M65C02 core. The following table shows the codes the define the operations of the _**RegWE_Cntl**_ field:
+#### Table 9: M65C02 Core _**RegWE_Cntl**_ Field Encodings
+```verilog
+WE_A .equ 1 -- Write Enable A
+WE_X .equ 2 -- Write Enable X
+WE_Y .equ 3 -- Write Enable Y
+WE_R .equ 4 -- Write Enable Register - write register selected by WSel
+WE_S .equ 5 -- Write Enable S
+WE_P .equ 6 -- Write Enable P
+WE_M .equ 7 -- Write Enable M(emory)
+```
+Note the comment associated with the _**WE_R**_ operation. There are many situations where the variable microprogram does not "know" what ALU operation or what register is to be written. In these cases, the variable microprogram is implementing an addressing mode of the 6502 that is associated with multiple instructions, and it is the fixed microprogram that "knows" what operations are to be performed and which registers are to be written.
+
+Instruction groups like PLA, PLX, PLY, and PLP have this characteristic. Another similar instruction group is the instruction group LDA abs, LDX abs, and LDY abs. In these cases it is clear that the important feature of the instruction sequence that the variable microprogram implements is the implementation of the addressing mode and reading the operand from memory: stack for the first example, and read-only absolute for the second example. In these cases, when the variable microprogram determines that it has fetched the operand from memory and that it is stored in operand register 1, **OP1**, then a _**WE_R**_ operation is performed and the register selected by the _**WSel**_ field is enabled and the value in **OP1** is written into it. Separate fields are required because there are situations, like when interrupts are being processed or a BRK instruction is being executed, that the variable microcode is required to read and write more than one register within an instruction cycle. The _**RegWE_Cntl**_ field overrides the _**WSel**_ field.
+
+## _PSW_Cntl_
+
+The _**PSW_Cntl**_ field is a single bit field that is currently only used during interrupt processing. It is asserted by the variable microprogram during the cycle immediately after **P** has been pushed to the stack with the current value. This signal causes the interrupt mask bit to be set and the decimal mode flag to be cleared when the interrupt service routine is entered. 
