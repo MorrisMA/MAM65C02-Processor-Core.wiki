@@ -12,3 +12,6 @@ Neil Parker provides a color-coded [decode](http://axis.llx.com/~nparker/a2/opco
 
 According to [Garth Wilson](http://wilsonminesco.com/) of [6502.org](http://forum.6502.org), WDC has been shipping its 65C02s with an instruction repertoire that includes the six additional instructions added in the W65C02S since before [2000](http://forum.6502.org/viewtopic.php?f=2&t=761&p=4782&hilit=2000#p4782). Thus, the currently accepted instruction set of the 65C02 is that of the W65C02S. _(Note that 6502.org user [**kc5tja**](http://forum.6502.org/viewtopic.php?f=2&t=761) has called attention to the fact that the WDC W65C816 microprocessor, even when operating in the W65C02-compatibility mode, does not include the four Rockwell bit manipulation instructions. This lends credence to the statement that WDC's original W65C02 did not include the WAI, STP, and the four Rockwell instructions (RMBx/SMBx zp; and BBRx/BBSx zp,rel) in its instruction repertoire when it was originally released.)_
 
+[Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core) 
+[Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core)
+[Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Microprogram-Architecture)
