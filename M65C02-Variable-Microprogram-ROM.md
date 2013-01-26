@@ -175,7 +175,7 @@ Instruction groups like PLA, PLX, PLY, and PLP have this characteristic. Another
 
 The _**PSW_Cntl**_ field is a single bit field that is currently only used during interrupt processing. It is asserted by the variable microprogram during the cycle immediately after **P** has been pushed to the stack with the current value. This signal causes the interrupt mask bit to be set and the decimal mode flag to be cleared when the interrupt service routine is entered.
 
-## Fixed Microprogram Detail
+## Variable Microprogram Detail
 
 ### Initialization
 
@@ -282,7 +282,104 @@ _Jmp:
 ````
 The first microword in this linear (composite) microprogram sequence completes the execution of the previous instruction, requests the opcode fetch, and increments **PC** to point to the first byte of the target address. When the opcode is returned from memory, the microprogram vectors to the _Jmp_abs_ location in the upper 256 words of memory. That microword unconditionally jumps, _BRV0_, to _Jmp_ in low memory, reads the low byte of the target address pointer, and increments **PC** to point to the high byte of the target address pointer. The third microword captures the high byte of the target address into **OP2**, but it also simultaneously loads the target address into **PC**. _(Note: the branch address shown in the two BRV1 microwords is unused. The label Nxt is just used to fill in a value for the unused microword field.)_
 
-Using this same approach for the other two jump instructions shows that they execute in the same number of cycles. Their last two cycles fetches the indirectly specified target address pointer. 
+Using this same approach for the other two jump instructions shows that they execute in the same number of cycles, but that they require two additional cycles compared to the JMP abs instruction. Their last two cycles fetches the indirectly specified target address pointer.
+
+#### Regular Instructions with Complex Addressing Modes
+
+The 6502/65C02 complex addressing modes are implemented in three broad categories by the variable microprogram:
+
+1. Read-Only Addressing Modes;
+
+2. Write-Only Addressing Modes;
+
+3. Read-Modify-Write Addressing Modes.
+
+The read-only addressing modes refer to instructions that load the registers from memory, or fetch operands for ALU instructions. The write-only addressing modes refer to instructions the store registers to memory. The read-modify-write addressing modes refers to instructions the modify values held in memory. 
+
+For these instructions, there are sequences of microwords, i.e. microroutines, for each addressing mode in this category. For example, there are microroutines for:
+
+1. Zero page direct - DPN
+
+2. Zero page direct indexed by X - DPX
+
+3. Zero page direct indexed by Y - DPY
+
+4. Zero page indirect - DPI
+
+5. Zero page indirect pre-indexed by X - DPXI
+
+6. Zero page indirect post-indexed by Y - DPIY
+
+Within these six addressing zero page addressing modes, the read-only, write-only, and read-modify-write categories are implemented using separate microroutines. This approach to the implementation of the various addressing modes simplifies the variable microprogram, simplifies testing, and improves maintainability of the overall microprogram for the M65C02.
+
+The following three microroutines illustrate the use of this implementation approach:
+
+````
+_Nxt:
+    BRV1    _Nxt,0,1,, Pls, IF, IR,, WE_R           -- Instruction Fetch/Execute
+_ORA_dpXi:
+    BRV0    _RO_DPXI,0,1,, Pls, IF, OP1             -- Read DP Ptr
+--------------------------------------------------------------------------------
+--  Memory Read-Only Pre-Indexed Data Page Indirect - xxx (DP, X)
+--------------------------------------------------------------------------------
+_RO_DPXI:
+    FTCH    $,1,1, DPX,, RD, OP1                    -- Read DP Mem Ptr Lo (DP,X)
+    FTCH    $,1,1, Nxt,, RD, OP2                    -- Read DP Mem Ptr Hi
+    BMW     _Nxt,0,1, LDA,, RD, OP1                 -- Read Operand
+````
+_(Note the use of the **ZP** operation following the branch address field in the RO_DPXI microroutine.)_
+````
+_Nxt:
+    BRV1    _Nxt,0,1,, Pls, IF, IR,, WE_R           -- Instruction Fetch/Execute
+_STA_dpXi:
+    BRV0    _WO_DPXI,0,1,, Pls, IF, OP1             -- Read DP Ptr
+--------------------------------------------------------------------------------
+--  Memory Write-Only Data Page Indirect - xxx (DP, X)
+--------------------------------------------------------------------------------
+_WO_DPXI:
+    FTCH    $,1,1, DPX,, RD, OP1                    -- Read DP Mem Ptr Lo
+    FTCH    $,1,1, Nxt,, RD, OP2                    -- Read DP Mem Ptr Hi
+    BMW     _Nxt,0,1, LDA,, WR                      -- Write to (DP)
+````
+_(Note the use of the **ZP** operation following the branch address field in the WO_DPXI microroutine.)_
+````
+_RMW:
+    BRV1    _RMW,0,1,, Pls, IF, IR                  -- Instruction Fetch/Execute
+_TSB_dp:
+    BRV0    _RMW_DP,0,1,, Pls, IF, OP1              -- Read DP
+--------------------------------------------------------------------------------
+--  Memory Read-Modify-Write Data Page Direct - xxx DP
+--------------------------------------------------------------------------------
+_RMW_DP:
+    FTCH    $,1,1, DPN,, RD, OP1                    -- Read from DP
+    BMW     _RMW,1,1, MAR,, WR,,,WE_R               -- Write to DP
+````
+_(Note the use of the **ZP** operation following the branch address field in the RMW_DP microroutine.)_ Also note that for the RMW_DP microroutine, the **RegWE_Cntl** field **WE_R** operation is asserted on the cycle before the instruction sequence returns to the RMW BRV1 excute/fetch microword. Another important concept incorporated into this microroutine is that the **MAR** is loaded from the address output bus unless otherwise instructed. In the last two microwords of the RMW_DP microroutine, the output address is calculated as the contents of **OP1** from the previous microword. The zero page address is not lost even though the memory operand is being loaded into the same register. Instead, the zero page address is saved in **MAR** at the start of the next cycle, and that value is used for the _BMW_ microword and the _BRV1_ microword at label _RMW_.
+
+### Single Cycle, Implicit Address Instructions
+
+The 6502/65C02 instruction set has a number of instructions that use an implicit register such as A, X, Y, or S. Some implicit addressing instructions require more than one cycle to complete. _(Stack push and pull instructions are examples of multi-cycle implicit addressing instructions. This section does not address those instructions.)_ This section focuses on how instructions like INC, DEX, and CLC which are implicit addressing instructions and are single cycle instructions in the M65C02 core.
+
+Assume that a single cycle, implicit address instruction follows a multi-cycle instruction. In this circumstance, the single cycle, implicit address instruction is fetched either by the _BRV1_ at _Nxt_ or the _BRV1_ at _RMW_. This is well understood and straight forward. The next microword will be in the upper 256 words of the variable microprogram ROM. At this point, what's needed to complete the instruction and to fetch the next opcode is a _BRV1_ **MPC** operation. However, to reach labels _Nxt_ or _RMW_ requires another microword with an unconditional jump, i.e. _BRV0_.
+
+Now assume that a multi-cycle instruction will follow a single cycle instruction. To do this without incurring a penalty requires the single cycle instruction to execute itself and simultaneously fetch the next opcode. To accomplish this, the single cycle instruction must be able to jump right straight to another instruction on the same device. 
+
+For the single cycle, implicit address instruction to execute in a single cycle, the microword in the upper half of the variable microprogram should execute the instruction and simultaneously fetch the following instruction opcode. Since that is not possible with the _BRV1_ at _Nxt_ or _RMW_, the _BRV3_ instruction performs the functionality of the _BMW_ **MPC** instruction. This modification of _BRV3_ allows the instruction to complete in a single cycle and to fetch the next instruction.
+
+The solution to this problem is easily demonstrated by the following microprogram code segment taken from the upper half of the microprogram ROM.
+````
+_DEY:
+    BRV3    $,0,1,, Pls, IF, IR,, WE_Y              -- Decrement Y
+_TYA:
+    BRV3    $,0,1,, Pls, IF, IR,, WE_A              -- Transfer Y to A
+_TAY:
+    BRV3    $,0,1,, Pls, IF, IR,, WE_Y              -- Transfer A to Y
+_CLV:
+    BRV3    $,0,1,, Pls, IF, IR,, WE_P              -- Clear oVerflow Flag
+````
+In the preceding microprogram code snippet, the microprogram implementation of the DEY, TYA, TAY, and CLV instructions follows the discussion provided above. Also note that the _**RegWE_Cntl**_ field is using an operation other than the _**WE_R**_ operation used in all previous microroutine examples. In this case, the microprogram explicitly "knows" what the operation is, and what register is being written. Thus, instead of relying on the fixed microprogram value, the microprogram can directly modify the Y, A, and P registers.
+### Subroutine Calls and Returns
+
 
 
 [Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core) 
