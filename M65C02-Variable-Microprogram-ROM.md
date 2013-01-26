@@ -173,4 +173,8 @@ Instruction groups like PLA, PLX, PLY, and PLP have this characteristic. Another
 
 ## _PSW_Cntl_
 
-The _**PSW_Cntl**_ field is a single bit field that is currently only used during interrupt processing. It is asserted by the variable microprogram during the cycle immediately after **P** has been pushed to the stack with the current value. This signal causes the interrupt mask bit to be set and the decimal mode flag to be cleared when the interrupt service routine is entered. 
+The _**PSW_Cntl**_ field is a single bit field that is currently only used during interrupt processing. It is asserted by the variable microprogram during the cycle immediately after **P** has been pushed to the stack with the current value. This signal causes the interrupt mask bit to be set and the decimal mode flag to be cleared when the interrupt service routine is entered.
+
+[Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core) 
+[Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Fixed-Microprogram-ROM)
+[Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Core-Architecture)
