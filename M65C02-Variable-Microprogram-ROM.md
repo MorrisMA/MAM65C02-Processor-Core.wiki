@@ -224,7 +224,65 @@ When the first _BRV1_ instruction is encountered after reset, normal instruction
 
 The _BMW_ **MPC** instruction jams the value of the internal interrupt/exception request signal, _Int_, into the least significant bit of the branch address entering the **MPC**. Thus, if _Int_ is asserted, then the _BRV2_ instruction will be the next microword executed, and the microprogram sequence initiated by that _BRV2_ represents the start of the interrupt/exception handler of the M65C02 core. If _Int is not asserted, then the _BRV1_ instruction is performed, which repeats the process described in the previous subsection with respect to instruction fetch and execute. The difference between the previously discussed _BRV1_ microprogram sequence and the one at label _Nxt_ is that operation _**WE_R**_ is asserted. Thus, an instruction completing its execution through _Nxt_ does update the ALU registers. _(Note: to use BMW effectively, the multi-way branch tables must be located on an even microprogram address boundary. This is why Nxt is assigned to microprogram address 32, which puts the BRV2 instruction, see label Int, at microprogram address 33.)_
 
+The variable microcode snippet from above is used by all interruptable, non-RMW instructions. Uninterruptable instructions such as CLI, SEI, and all program flow control instructions, terminate with a dedicated _BRV1_ **MPC** operation, or an unconditional branch, _BRV0_, to label _Nxt_, which is a _BRV1_ instruction. In this way, these instructions perform the required fetch/execute cycle, but don't initiate the M65C02 core's interrupt/exception handler microroutine.
 
+All RMW instructions are interruptable. However, their execution sequence requires a read from memory to get the operand, internal ALU modification of the value, and a write operation to return the modified value to memory. It is during the modification of the external value in the ALU that the WE_R must be asserted. This requires the ALU to be used before the next instruction opcode is read. To accomplish this feat and maintain the pipelined behavior of the M65C02 core, another table accessible by a _BMW_ instruction is required for M65C02 core RMW instructions. The following microprogram code snippet shows that this table is only different from the _BMW_ jump table above because it doesn't assert _**WE_R**_ in either the _BRV1_ or the _BRV2_ microwords.
+
+````
+--------------------------------------------------------------------------------
+-- 2-way Read-Modify-Write Instruction/Interrupt Jump Table
+--------------------------------------------------------------------------------
+_RMW: .org 96
+    BRV1 _RMW,0,1,, Pls, IF, IR            -- Instruction Fetch/Execute
+    BRV2 _Brk,0,1, Stk, , WR, PCH, Psh     -- Push PCH, capture Vector
+````
+As is clear if these two _BMW_ jump tables are compared, the only difference between them is the missing _**WE_R**_ operation in the RMW table.
+
+#### Jump Instruction Implementation
+
+The following four microprogram fragments show the three individual microwords from the high memory of the variable microprogram ROM, and the terminating sequences for all three JMP instructions.
+
+````
+_JMP_abs:                                        -- 0x4C - Jmp abs
+    BRV0 _Jmp,0,1,, Pls, IF, OP1                 -- Read Dst Ptr Lo
+_JMP_absi:                                       -- 0x6C - Jmp (abs)
+    BRV0 _JmpI,0,1,, Pls, IF, OP1                -- Read Dst Ptr Lo
+_JMP_absXi:                                      -- 0x7C - Jmp (abs,X)
+    BRV0 _JmpXI,0,1,, Pls, IF, OP1               -- Read Dst Ptr Lo
+````
+````
+--------------------------------------------------------------------------------
+-- Jump Absolute - JMP Abs (Not interruptable)
+--------------------------------------------------------------------------------
+_Jmp:
+    BRV0 _Nxt,0,1,, Jmp, IF, OP2
+--------------------------------------------------------------------------------
+-- Jump Indirect - JMP (Abs) (Not interruptable)
+--------------------------------------------------------------------------------
+_JmpI:
+    FTCH $,0,1,, Pls, IF, OP2                    -- Load Indirect Dst Ptr Lo
+    FTCH $,0,1, LDA,, RD, OP1                    -- Read Indirect Dst Ptr Hi
+    BRV0 _Nxt,0,1, Nxt, Jmp, RD, OP2             -- Goto Next
+--------------------------------------------------------------------------------
+-- Jump Pre-Indexed Indirect - JMP (Abs, X) (Not interruptable)
+--------------------------------------------------------------------------------
+_JmpXI:
+    FTCH $,0,1,, Pls, IF, OP2                    -- Load Indirect Dst Ptr Lo
+    FTCH $,0,1, LDAX,, RD, OP1                   -- Read Indirect Dst Ptr Hi
+    BRV0 _Nxt,0,1, Nxt, Jmp, RD, OP2             -- Goto Next
+````
+By now it should be becoming clearer how a complex M65C02 core instruction executes. The following microprogram fragment lays out the three microcycles that comprise the JMP abs instruction when laid out as a linear sequence. The three microwords are located at various microprogram memory addresses:
+````
+_Nxt:
+    BRV1 _Nxt,0,1,, Pls, IF, IR,, WE_R           -- Instruction Fetch/Execute
+_JMP_abs:                                        -- 0x4C - JMP abs
+    BRV0 _Jmp,0,1,, Pls, IF, OP1                 -- Read Dst Ptr Lo
+_Jmp:
+    BRV0 _Nxt,0,1,, Jmp, IF, OP2                 -- Read Dst Ptr Hi
+````
+The first microword in this linear (composite) microprogram sequence completes the execution of the previous instruction, requests the opcode fetch, and increments **PC** to point to the first byte of the target address. When the opcode is returned from memory, the microprogram vectors to the _Jmp_abs_ location in the upper 256 words of memory. That microword unconditionally jumps, _BRV0_, to _Jmp_ in low memory, reads the low byte of the target address pointer, and increments **PC** to point to the high byte of the target address pointer. The third microword captures the high byte of the target address into **OP2**, but it also simultaneously loads the target address into **PC**. _(Note: the branch address shown in the two BRV1 microwords is unused. The label Nxt is just used to fill in a value for the unused microword field.)_
+
+Using this same approach for the other two jump instructions shows that they execute in the same number of cycles. Their last two cycles fetches the indirectly specified target address pointer. 
 
 
 [Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core) 
