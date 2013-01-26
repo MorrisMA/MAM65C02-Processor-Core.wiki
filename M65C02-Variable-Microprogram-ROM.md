@@ -154,7 +154,7 @@ The reverse condition applies when a value is pulled from the stack. In a stack 
 
 The M65C02 core includes an additional adder to provide the pre-increment operation required for a stack pull. **SS** is incremented or decremented on the clock cycle following the stack push or pull operation as indicated by the code in the _**Stk_Cntl**_ field. However, the current value of **SS** is not presented to _**NA**_ when the _**NA_Cntl**_ _**Stk**_ operation code is used. Instead, the current value of **S** is used if a push operation is to be performed, and the current value of **SS** plus 1 is used if a pull operation is to be performed. In this manner, the M65C02 core saves a clock cycle during stack push and pull operations. The extra output data path adder used during pull operations and the pipelined up/down counter used for **S** provides the necessary parallelism to eliminate the pre-increment cycle and the post-decrement cycle needed by standard 6502/65C02 cores.
 
-## _RegWE_Cntl_
+### _RegWE_Cntl_
 
 The _**RegWE_Cntl**_ field, coupled with the _**WSel**_ field of the fixed microprogram, controls the write enables to registers of the M65C02 core. The following table shows the codes the define the operations of the _**RegWE_Cntl**_ field:
 #### Table 9: M65C02 Core _**RegWE_Cntl**_ Field Encodings
@@ -171,9 +171,46 @@ Note the comment associated with the _**WE_R**_ operation. There are many situat
 
 Instruction groups like PLA, PLX, PLY, and PLP have this characteristic. Another similar instruction group is the instruction group LDA abs, LDX abs, and LDY abs. In these cases it is clear that the important feature of the instruction sequence that the variable microprogram implements is the implementation of the addressing mode and reading the operand from memory: stack for the first example, and read-only absolute for the second example. In these cases, when the variable microprogram determines that it has fetched the operand from memory and that it is stored in operand register 1, **OP1**, then a _**WE_R**_ operation is performed and the register selected by the _**WSel**_ field is enabled and the value in **OP1** is written into it. Separate fields are required because there are situations, like when interrupts are being processed or a BRK instruction is being executed, that the variable microcode is required to read and write more than one register within an instruction cycle. The _**RegWE_Cntl**_ field overrides the _**WSel**_ field.
 
-## _PSW_Cntl_
+### _PSW_Cntl_
 
 The _**PSW_Cntl**_ field is a single bit field that is currently only used during interrupt processing. It is asserted by the variable microprogram during the cycle immediately after **P** has been pushed to the stack with the current value. This signal causes the interrupt mask bit to be set and the decimal mode flag to be cleared when the interrupt service routine is entered.
+
+## Fixed Microprogram Detail
+
+### Initialization
+
+The following code fragment shows how the M65C02 begins operation.
+
+````
+--------------------------------------------------------------------------------
+-- MAM6502 Microprogram Start
+--------------------------------------------------------------------------------
+-- I BA, ZP, MemTyp, NA, PC, IO, DI, SP, Reg_WE, ISR
+_Start: .org 0
+    BRV2 _Rst,0,1                           -- Load {OP2, OP1} with Vector
+_Rst:
+    FTCH $,0,1, LDA,, RD, OP1               -- Read Indirect Dst Ptr Lo
+    FTCH $,0,1, Nxt, Jmp, RD, OP2           -- Read Indirect Dst Ptr Hi
+--
+    BRV1 $,0,1,, Pls, IF, IR                -- Instruction Fetch
+--------------------------------------------------------------------------------
+-- 2-Way Jump Table: _Nxt and _Int
+--------------------------------------------------------------------------------
+_Nxt: .org 32
+_Psh:
+_Pop:
+_Rel:
+_Imm:
+    BRV1 _Nxt,0,1,, Pls, IF, IR,, WE_R      -- Instruction Fetch/Execute
+--------------------------------------------------------------------------------
+-- Interrupt Entry - NMI, (unmasked) IRQ (falls through to second state of BRK)
+--------------------------------------------------------------------------------
+_Int:
+    BRV2 _Brk,0,1, Stk,, WR, PCH, Psh, WE_R -- Push PCH, capture Vector
+````
+After the M65C02 core's **MPC** exits reset, it starts the variable microprogram at microprogram address 0, i.e. at label _Start_. As previously discussed, **MPC** instruction _BRV2_ captures the exception vector into the temporary/operand register pair (OP2, OP1} and branches to the microprogram word whose address is provided in the second field, i.e. the **BA** (Branch Address) field. In this case, the branch address field is pointing to the next variable microprogram ROM location, i.e. label _Rst_.
+
+
 
 [Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core) 
 [Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Fixed-Microprogram-ROM)
