@@ -211,6 +211,36 @@ The use of the values 4 through 7 to encode the control of the Rockwell function
 
 The _**Opcode**_ field was unused until the Rockwell instructions were added to the instruction repertoire of the M65C02 core. Before the Rockwell instructions, the _**Opcode**_ field was used to encode the instruction opcode simply to round out the fixed microprogram ROM size to 32 bits. With the addition of the Rockwell instructions, the _**Opcode**_ field is used to encode the bit masks required by these instructions. Since the normal BIT/TRB/TSB instructions use the accumulator as the bit mask source, another bit mask source was required in order to support the Rockwell instructions. Since the _**Opcode**_ field was defined as 8 bits in width, this field to directly provide an unencoded bit mask to the Rockwell functional unit. The unencoded bit mask approach uses more bits, but it saves several logic levels since the required bit mask is directly encoded in the fixed microprogram ROM. _(Most bock RAMs in RAM-based FPGAs support a variety of width and depth configurations up to the maximum size of the RAM block, which are generally specified in terms of bits. For the target devices used during the development of the M65C02 core, the width and depth configuration of the RAMs is 512 x 36. Since 36 bits of width is a bit unusual except as 32 data bits plus 4 parity bits, the M65C02 targets a size of 512 x 32 for both microprogram memories, but the most significant address line of the fixed microprogram ROM and the "parity" bits are tied off by the synthesis tools.)_ 
 
+## Fixed Microprogram ROM Detail
+
+### Fixed Microprogram ROM Structure
+
+The fixed microprogram is structured as an instruction decoder for blocks of 16 opcodes. There is an entry for all 256 opcodes. Ununsed opcodes are decoded as NOP instructions. All unused/unimplemented opcodes are treated as single cycle operations by the M65C02 core. _(It is possible to emulate variable cycle length NOPs, but those effects would have to be implemented by changes in the variable microprogram.)
+
+### Example Fixed Microprogram ROM Segment
+
+The following code block is taken from the source file of the fixed microprogram ROM. It represents the microwords of the fixed microprogram ROM for the first sixteen (16) M65C02 instruction opcodes.
+
+````
+    BRK 0,XFR,QS_A,0,0,0,WS_P,    ,BRK ,0x00 -- 00: BRK #imm
+    MEM 0,ORA,QS_A,0,0,0,WS_A,    ,NZ  ,0x01 -- 01: ORA (dp,X)
+    INV 0,XFR,QS_A,0,0,0,    ,    ,    ,0x02 -- 02: NOP
+    INV 0,XFR,QS_A,0,0,0,    ,    ,    ,0x03 -- 03: NOP
+    MEM 1,TSB,QS_A,0,0,0,WS_P,    ,Z   ,0x04 -- 04: TSB dp
+    MEM 0,ORA,QS_A,0,0,0,WS_A,    ,NZ  ,0x05 -- 05: ORA dp
+    MEM 1,ASL,QS_M,0,0,0,WS_P,    ,NZC ,0x06 -- 06: ASL dp
+    MEM 1,XFR,QS_M,0,0,0,    ,    ,RMBx,0xFE -- 07: RMB0 dp
+    STK 0,XFR,QS_A,0,0,0,    ,OS_P,    ,0x08 -- 08: PHP
+    MEM 0,ORA,QS_A,0,0,0,WS_A,    ,NZ  ,0x09 -- 09: ORA #imm
+    INT 0,ASL,QS_A,0,0,0,WS_A,    ,NZC ,0x0A -- 0A: ASL A
+    INV 0,XFR,QS_A,0,0,0,    ,    ,    ,0x0B -- 0B: NOP
+    MEM 1,TSB,QS_A,0,0,0,WS_P,    ,Z   ,0x0C -- 0C: TSB abs
+    MEM 0,ORA,QS_A,0,0,0,WS_A,    ,NZ  ,0x0D -- 0D: ORA abs
+    MEM 1,ASL,QS_M,0,0,0,WS_P,    ,NZC ,0x0E -- OE: ASL abs
+    JMP 0,XFR,QS_M,0,0,0,    ,    ,BBRx,0x01 -- 0F: BBR0 dp,rel
+````
+It is not necessary to align the commas separating the various fields to project the alignment and structure of each microword in accordance with the definition provided at the top of this page. However, aligning the field separators makes the source for the fixed microprogram easier to read. Also note that a comment is placed at the end of each source line that shows what instruction and addressing mode the microword supports.
+
 [Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core) 
 [Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Microprogram-Architecture)
 [Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Variable-Microprogram-ROM)
