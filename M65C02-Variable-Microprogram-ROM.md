@@ -245,8 +245,12 @@ The following four microprogram fragments show the three individual microwords f
 ````
 _JMP_abs:                                        -- 0x4C - Jmp abs
     BRV0 _Jmp,0,1,, Pls, IF, OP1                 -- Read Dst Ptr Lo
+````
+````
 _JMP_absi:                                       -- 0x6C - Jmp (abs)
     BRV0 _JmpI,0,1,, Pls, IF, OP1                -- Read Dst Ptr Lo
+````
+````
 _JMP_absXi:                                      -- 0x7C - Jmp (abs,X)
     BRV0 _JmpXI,0,1,, Pls, IF, OP1               -- Read Dst Ptr Lo
 ````
@@ -275,8 +279,12 @@ By now it should be becoming clearer how a complex M65C02 core instruction execu
 ````
 _Nxt:
     BRV1 _Nxt,0,1,, Pls, IF, IR,, WE_R           -- Instruction Fetch/Execute
+````
+````
 _JMP_abs:                                        -- 0x4C - JMP abs
     BRV0 _Jmp,0,1,, Pls, IF, OP1                 -- Read Dst Ptr Lo
+````
+````
 _Jmp:
     BRV0 _Nxt,0,1,, Jmp, IF, OP2                 -- Read Dst Ptr Hi
 ````
@@ -317,8 +325,12 @@ The following three microroutines illustrate the use of this implementation appr
 ````
 _Nxt:
     BRV1    _Nxt,0,1,, Pls, IF, IR,, WE_R           -- Instruction Fetch/Execute
+````
+````
 _ORA_dpXi:
     BRV0    _RO_DPXI,0,1,, Pls, IF, OP1             -- Read DP Ptr
+````
+````
 --------------------------------------------------------------------------------
 --  Memory Read-Only Pre-Indexed Data Page Indirect - xxx (DP, X)
 --------------------------------------------------------------------------------
@@ -331,8 +343,12 @@ _(Note the use of the **ZP** operation following the branch address field in the
 ````
 _Nxt:
     BRV1    _Nxt,0,1,, Pls, IF, IR,, WE_R           -- Instruction Fetch/Execute
+````
+````
 _STA_dpXi:
     BRV0    _WO_DPXI,0,1,, Pls, IF, OP1             -- Read DP Ptr
+````
+````
 --------------------------------------------------------------------------------
 --  Memory Write-Only Data Page Indirect - xxx (DP, X)
 --------------------------------------------------------------------------------
@@ -345,8 +361,12 @@ _(Note the use of the **ZP** operation following the branch address field in the
 ````
 _RMW:
     BRV1    _RMW,0,1,, Pls, IF, IR                  -- Instruction Fetch/Execute
+````
+````
 _TSB_dp:
     BRV0    _RMW_DP,0,1,, Pls, IF, OP1              -- Read DP
+````
+````
 --------------------------------------------------------------------------------
 --  Memory Read-Modify-Write Data Page Direct - xxx DP
 --------------------------------------------------------------------------------
@@ -379,6 +399,8 @@ _CLV:
 ````
 In the preceding microprogram code snippet, the microprogram implementation of the DEY, TYA, TAY, and CLV instructions follows the discussion provided above. Also note that the _**RegWE_Cntl**_ field is using an operation other than the _**WE_R**_ operation used in all previous microroutine examples. In this case, the microprogram explicitly "knows" what the operation is, and what register is being written. Thus, instead of relying on the fixed microprogram value, the microprogram can directly modify the Y, A, and P registers.
 
+Another important characteristic is that instruction execution/fetch occurs directly in the upper half of the variable microprogram ROM. For most instructions, the microwords in this space branch back to the lower half of the ROM. Two cycle instructions branch back to label _Nxt_ with a _BRV1_ instruction if they are not interruptable, or with a _BMW_ instruction if they are interruptable. Instructions requiring more than two cycles will branch to a microroutine in the lower half of the ROM that implements the remaining portions of the instruction addressing mode. A single cycle uninterruptable instruction uses a _BRV1_ instruction in this portion of the ROM; instructions CLI and SEI are examples of uninterruptable single cycle instructions.
+
 ### Multi-Cycle Implicit Address Instructions
 
 Most single byte instructions of the M65C02 core execute in a single cycle. Thecategory of instructions discussed in this subsection are single byte, implicit address instructions, but they required two clock cycles to execute. _(There are two notable single byte instructions which do not execute in one or two cycles: STP and WAI. The STP instruction halts the M65C02 core's execution engine, and the WAI instruction waits indefinitely for an interrupt or an assertion of the external interrupt request pin. Neither of these instructions will be discussed any further here.)_
@@ -386,17 +408,24 @@ Most single byte instructions of the M65C02 core execute in a single cycle. Thec
 In this category lie all eight of the M65C02 core's stack instructions. In the initial code snippet presented, it should have been noticed that there are a number of labels associated with microprogram address 32: _Nxt_, _Psh_, _Pop_, _Rel_, and _Imm_. This means that _Psh_, _Pop_, relative branch instructions, and immediate operand instructions all terminate execution through _Nxt_.
 
 Push instruction push an implicit register to the stack and decrement the stack pointer. Pull (Pop) instruction pre-increment the stack pointer and read the stack into an implicitly defined register. The following two code snippets illustrate the operation of these instructions:
+
+**PHA**
 ````
 _Nxt:   .org    32
 _Psh:
     BRV1    _Nxt,0,1,, Pls, IF, IR,, WE_R           -- Instruction Fetch/Execute
+````
+````
 _PHA:
     BRV0    _Psh,0,1, Stk,, WR,, Psh                -- Push A
 ````
+**PLA**
 ````
 _Nxt:   .org    32
 _Pop:
     BRV1    _Nxt,0,1,, Pls, IF, IR,, WE_R           -- Instruction Fetch/Execute
+````
+````
 _PLA:
     BRV0    _Pop,0,1, Stk,, RD, OP1, Pop            -- Pop A
 ````
@@ -419,6 +448,8 @@ _RMW:       .org    96
 ````
 _WAI_CB:
     BRV0    _WAI,0,1                                -- Wait for Interrupt
+````
+````
 _WAI:       .org    252                  -- Set up 4-way table for WAI instruction
     BMW     _WAI,0,1                     -- No external interrupts asserted
     BRV0    _Int,0,1                     -- Int asserted by NMI, do NMI interrupt
@@ -452,6 +483,9 @@ _Brk:
     FTCH    $,0,1, Nxt, Jmp, RD, OP2                -- Read Indirect Dst Ptr Hi
 --
     BRV1    $,0,1,, Pls, IF, IR                     -- Instruction Fetch
+````
+**JSR**
+````
 --------------------------------------------------------------------------------
 --  Jump To Subroutine - JSR Abs                    (Not interruptable)
 --------------------------------------------------------------------------------
@@ -461,18 +495,25 @@ _JSR:
     BRV0    _Nxt,0,1, Stk, Jmp, WR, PCL, Psh        -- Push PC Lo
 ````
 The following two code snippets show the RTS and RTI implementations:
+
+**RTS**
 ````
 _RTS_imp:
     BRV0    _RTS,0,1, Stk,, RD, OP1, Pop            -- Read PCL from Stack
+````
+````
 --------------------------------------------------------------------------------
 --  Return From Subroutine - RTS                    (Not interruptable)
 --------------------------------------------------------------------------------
 _RTS:
     BRV0    _Nxt,0,1, Stk, Jmp, RD, OP2, Pop        -- Pop PCH
 ````
+**RTI**
 ````
 _RTI_imp:
     BRV0    _RTI,0,1, Stk,, RD, OP1, Pop            -- Read PSW from Stack
+````
+````
 --------------------------------------------------------------------------------
 --  Return from Interrupt - RTI                     (Not interruptable)
 --------------------------------------------------------------------------------
