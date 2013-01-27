@@ -296,7 +296,7 @@ The 6502/65C02 complex addressing modes are implemented in three broad categorie
 
 The read-only addressing modes refer to instructions that load the registers from memory, or fetch operands for ALU instructions. The write-only addressing modes refer to instructions the store registers to memory. The read-modify-write addressing modes refers to instructions the modify values held in memory. 
 
-For these instructions, there are sequences of microwords, i.e. microroutines, for each addressing mode in this category. For example, there are microroutines for:
+For these instructions, there are sequences of microwords, i.e. microroutines, for each addressing mode in these categories. For example, there are microroutines for:
 
 1. Zero page direct - DPN
 
@@ -378,8 +378,114 @@ _CLV:
     BRV3    $,0,1,, Pls, IF, IR,, WE_P              -- Clear oVerflow Flag
 ````
 In the preceding microprogram code snippet, the microprogram implementation of the DEY, TYA, TAY, and CLV instructions follows the discussion provided above. Also note that the _**RegWE_Cntl**_ field is using an operation other than the _**WE_R**_ operation used in all previous microroutine examples. In this case, the microprogram explicitly "knows" what the operation is, and what register is being written. Thus, instead of relying on the fixed microprogram value, the microprogram can directly modify the Y, A, and P registers.
+
+### Multi-Cycle Implicit Address Instructions
+
+Most single byte instructions of the M65C02 core execute in a single cycle. Thecategory of instructions discussed in this subsection are single byte, implicit address instructions, but they required two clock cycles to execute. _(There are two notable single byte instructions which do not execute in one or two cycles: STP and WAI. The STP instruction halts the M65C02 core's execution engine, and the WAI instruction waits indefinitely for an interrupt or an assertion of the external interrupt request pin. Neither of these instructions will be discussed any further here.)_
+
+In this category lie all eight of the M65C02 core's stack instructions. In the initial code snippet presented, it should have been noticed that there are a number of labels associated with microprogram address 32: _Nxt_, _Psh_, _Pop_, _Rel_, and _Imm_. This means that _Psh_, _Pop_, relative branch instructions, and immediate operand instructions all terminate execution through _Nxt_.
+
+Push instruction push an implicit register to the stack and decrement the stack pointer. Pull (Pop) instruction pre-increment the stack pointer and read the stack into an implicitly defined register. The following two code snippets illustrate the operation of these instructions:
+````
+_Nxt:   .org    32
+_Psh:
+    BRV1    _Nxt,0,1,, Pls, IF, IR,, WE_R           -- Instruction Fetch/Execute
+_PHA:
+    BRV0    _Psh,0,1, Stk,, WR,, Psh                -- Push A
+````
+````
+_Nxt:   .org    32
+_Pop:
+    BRV1    _Nxt,0,1,, Pls, IF, IR,, WE_R           -- Instruction Fetch/Execute
+_PLA:
+    BRV0    _Pop,0,1, Stk,, RD, OP1, Pop            -- Pop A
+````
+One important characteristic of these instruction shown in these two code snippets is that these instructions are not interruptable because they are not implemented with a _BMW_ instruction instead of a _BRV0_ instruction. Another is that they only require two clock cycle to execute as was claimed above.
+
 ### Subroutine Calls and Returns
 
+In these categories of instructions are JSR abs, BRK #imm, RTS, and RTI instructions. Once the return address has been pushed onto the stack, the JSR abs instruction functions very much like the JMP abs instruction. _(This optimization has not been made in the present release of the variable microprogram. The organization of the variable microprogram is such that only 340 microwords (out of 512) are required to implement the M65C02 core's primary microprogram. The 84 microwords used in the lower half of the variable microprogram ROM represent only about a third of the available microprogram address space in that half of the ROM. Thus, the M65C02 core's variable microprogram make no attempt to "pack" itself. Only the two BMW multi-way branch tables and the sharing of the microroutine between the interrupts and BRK can be considered an optimization.)_
+
+As indicated in the parenthetical comment above, interrupt processing and BRK share most of a single microroutine. There are three entry points into the shared interrupt handling microroutine: (1) the two _BRV2_ instructions in the two multi-way branch tables, _Nxt_ and _RMW_; (2) the _BRK_imm_ microword in the upper half of the ROM; and (3) and two locations in a multi-way branch table used to implement the WAI instruction. When an interrupt is enabled (or NMI is asserted), external logic signals the event to the M65C02 core using the _Int_ input. At allowable instruction boundaries, the _BMW_ or _BRV3_ **MPC** instructions branch to label _Int_ (in the _Nxt_ table) or label _Brk_ (from the _RMW_ table). When the BRK #imm instruction is processed, it jumps to label _Brk_. Coming into label _Brk_, the high byte of **PC**, **PCH**, has been written to the stack and the stack pointer **S** has been decremented. At label _Brk_, the low byte of **PC**, **PCL**, is pushed and **S** is decremented. _(Recall that the BRV2 instruction is used to capture the vector, and that the vector is provided by logic external to the M65C02 core.)_ All of the entry points to the interrupt handling microroutine will execute a _BRV2_ _**MPC**_ instruction. Note the use of the _**PSW_Cntl**_ field in the microword after label _Brk_. It is at this point in the interrupt handler that the M65C02 core sets the interrupt mask bit, _**I**_, and clears the decimal mode flag, _**D**_, before the interrupt service routine starts.
+
+The RTS and RTI instructions are implemented such that they pull the return address from the stack. RTS jumps to the return address by using the _BRV1_ instruction at label _Nxt_. RTI also pulls the program status word **P** from the stack. **P** is pulled into **OP1**, and a _**WE_P**_ operation is used to update **P** from the value stored in **OP1**. The RTI microroutine uses its own _BRV1_ to fetch the instruction opcode.
+
+The following code snippets show the interrupt handler, its entry points, and the JSR microroutine.
+````
+_RMW:       .org    96
+    BRV1    _RMW,0,1,, Pls, IF, IR                  -- Instruction Fetch/Execute
+    BRV2    _Brk,0,1, Stk, , WR, PCH, Psh           -- Push PCH, capture Vector
+````
+````
+_WAI_CB:
+    BRV0    _WAI,0,1                                -- Wait for Interrupt
+_WAI:       .org    252                  -- Set up 4-way table for WAI instruction
+    BMW     _WAI,0,1                     -- No external interrupts asserted
+    BRV0    _Int,0,1                     -- Int asserted by NMI, do NMI interrupt
+    BRV0    _Nxt,0,1                     -- xIRQ asserted with IRQ_Msk asserted, continue
+    BRV0    _Int,0,1                     -- Int asserted by xIRQ, do IRQ interrupt
+````
+````
+_BRK_imm:
+    BRV2    _Brk,0,1, Stk,, WR, PCH, Psh, WE_P      -- Start Break Handler
+````
+````
+_Nxt:   .org    32
+_Psh:
+_Pop:
+_Rel:
+_Imm:
+    BRV1    _Nxt,0,1,, Pls, IF, IR,, WE_R           -- Instruction Fetch/Execute
+--------------------------------------------------------------------------------
+--  Interrupt Entry - NMI, (unmasked) IRQ (falls through to second state of BRK)
+--------------------------------------------------------------------------------
+_Int:
+    BRV2    _Brk,0,1, Stk,, WR, PCH, Psh, WE_R      -- Push PCH, capture Vector
+--------------------------------------------------------------------------------
+--  BRK Entry - BRK #imm (_Int falls through to _Brk, see comment above)
+--------------------------------------------------------------------------------
+_Brk:
+    FTCH    $,0,1, Stk,, WR, PCL, Psh               -- Push PCL
+    FTCH    $,0,1, Stk, Jmp, WR, PSW, Psh,, ISR     -- Push P; Clr D, Set I
+--
+    FTCH    $,0,1, LDA,, RD, OP1                    -- Read Indirect Dst Ptr Lo
+    FTCH    $,0,1, Nxt, Jmp, RD, OP2                -- Read Indirect Dst Ptr Hi
+--
+    BRV1    $,0,1,, Pls, IF, IR                     -- Instruction Fetch
+--------------------------------------------------------------------------------
+--  Jump To Subroutine - JSR Abs                    (Not interruptable)
+--------------------------------------------------------------------------------
+_JSR:
+    FTCH    $,0,1,,, IF, OP2                        -- Load Indirect Dst Ptr Hi
+    FTCH    $,0,1, Stk,, WR, PCH, Psh               -- Push PC Hi
+    BRV0    _Nxt,0,1, Stk, Jmp, WR, PCL, Psh        -- Push PC Lo
+````
+The following two code snippets show the RTS and RTI implementations:
+````
+_RTS_imp:
+    BRV0    _RTS,0,1, Stk,, RD, OP1, Pop            -- Read PCL from Stack
+--------------------------------------------------------------------------------
+--  Return From Subroutine - RTS                    (Not interruptable)
+--------------------------------------------------------------------------------
+_RTS:
+    BRV0    _Nxt,0,1, Stk, Jmp, RD, OP2, Pop        -- Pop PCH
+````
+````
+_RTI_imp:
+    BRV0    _RTI,0,1, Stk,, RD, OP1, Pop            -- Read PSW from Stack
+--------------------------------------------------------------------------------
+--  Return from Interrupt - RTI                     (Not interruptable)
+--------------------------------------------------------------------------------
+_RTI:
+    FTCH    $,0,1, Stk,, RD, OP1, Pop, WE_P         -- Pop PCL
+    FTCH    $,0,1, Stk, Jmp, RD, OP2, Pop           -- Pop PCH
+--
+    BRV1    $,0,1,, Pls, IF, IR                     -- Next, no Reg_WE, P okay
+````
+
+### Summary of Detailed Review of Variable Microprogram
+
+This section has attempted to provide a better understanding of the implementation of the variable microprogram for the M65C02 core. It has not been a complete regurgitation of all of the microroutines. It should provide sufficient details on the construction and operation of the M65C02 core's variable microprogram that a detailed examination of the corresponding source files is not too intimidating.
 
 
 [Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core) 
