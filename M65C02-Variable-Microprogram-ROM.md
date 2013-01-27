@@ -12,6 +12,75 @@ Because there exist natural pipelines in instruction execution, the external mem
 
 With the preceding comments in mind, the variable microprogram ROM and the MPC together form the execution unit of the M65C02 core. Although the source code for the variable microprogram reads as if the control fields are active in the current cycle, there is a clock cycle delay before they are applied to the "random" logic elements of the M65C02 core. The implementation of the MPC ensures that the MPC does not begin execution of the variable microprogram until the data from the first variable microprogram ROM has been allowed to be looked up and become valid at the ROM's output data register. Simultaneously, the address of the next variable microprogram location is applied to the ROM. In this manner, the microprogram and the logic of the M65C02 core are synchronized, and from this point forward, the microprogram and the core logic maintain a pipeline depth of 1.
 
+### M65C02 Core Execution Unit State Diagram
+
+This page provides an in depth description of the variable microprogram ROM of the M65C02 core. It's **Introduction** above sets the stage for detailed review of the format of the variable microprogram, and that is followed by a fairly detailed review of the variable microprogram source itself. The format review is intended to provide the background necessary to "read" the variable microprogram source. The detailed review of the variable microprogram source is intended to provide the background necessary to understand the design and implementation of the M65C02 Core's variable microprogram.
+
+With these two objectives, the contents of the following two sub-sections were written and included in this page. However, I realized after reading and re-reading this page, that the overarching objective of informing the reader of how the M65C02 Core executes instructions is not clear even after all of the work put into describing in detail the design decisions and implementation details that are represented by the both of the M65C02 core's microprograms. Missing from the discussions is a state diagram of the M65C02 core.
+
+Below is an example state diagram for a Finite State Machine (FSM). _(The diagram actually represents the state machine of the [Microprogrammed RTFIFO](https://github.com/MorrisMA/RTFIFO) project.)_
+#### Figure 1. FSM Bubble Diagram.
+![M65C02 Core Block Diagram](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/FSM-BubbleDiagram.JPG)
+
+The state diagram shown in **Figure 1** above is an accurate representation of the microprogrammed state machine used to implement the Rx/Tx FIFO, RTFIFO, used for a UART. As can been seen from the diagram, it is becoming rather tedious. The dashed RED transitions shown in the diagram represent conditional branches from one of the three microroutines for reading the FIFO, writing an non-empty FIFO, and writing an empty FIFO. The dotted BLUE transitions represent transitions from unused states, which is always a good practice.
+
+The M65C02 core implements a large number of instructions. There are 212 (out of 256) opcodes that represent instructions and their addressing modes. The M65C02 core actually implements all 256 opcodes. The 44 unused opcodes in a 65C02 are implemented as single cycle NOPs by the current implementation of the variable and fixed microprograms of the M65C02 core. _(It is easy to emulate variable length unused opcodes
+like the WDC W65C02S, but the M65C02 core does not do that now. To implement this type of behavior would only require changes to the variable microprogram; no changes should be required to the fixed microprogram ROM, and definitely no changes would be required to the RTL of the M65C02 core.)_
+
+Unfortunately, the M65C02 core does not have a single state to represent an execute/fetch state. The ability of the microprogram to perform conditional branches to one or more states whenever an instruction completes is taken advantage of to fullest extent possible in the M65C02 core. What this means is that there are as many microroutine terminal states as necessary to eliminate dead cycles between instructions. This implementation decision, therefore, means that all single cycle instructions, individually, would show up on a bubble diagram like states F, H, and M in **Figure 1** above, and they would branch to any of the other 211 instructions.
+
+Because of the "built-in" instruction decoder in the upper half of the variable microprogram ROM, a bubble diagram of the execution state machine for the M65C02 core would have to have 256 states as the first level. The next state of these 256 states would depend on the addressing mode of the instruction:
+
+1. All single cycle, implied addressing instructions (except STP) would show 256 output transitions based on the instruction which follows. The STP instruction would simply transition to itself with only reset providing an escape.
+
+2. All multi-cycle, implied addressing instructions (except RTS, RTI, and WAI) would branch to one of two states, _Nxt_ or _Int_, depending on whether they were interruptable or not; uninterruptable multi-cycle, implied addressing instructions branch to state (label) _Nxt_. The WAI instruction (whose microprogram implementation is described in greater detail below) transitions to a state sequence that resolves the external interrupt events.
+
+3. RTS transitions to a dedicated state sequence which terminates in state _Nxt_. RTI transitions to a dedicated state sequence which restarts instruction execution once **P** and the return address are properly pulled from the stack.
+
+4. Branches and instructions with immediate operands (except BRK) would also branch to state _Nxt_ while the relative offset or immediate operand is read from memory. The eight branch instructions are implemented as uninterruptable instructions. _(This means that self-referencing loops are not allowed when interrupts are used.)_
+
+5. Dual operand instructions like _JSR abs_ and _JMP abs_, _JMP (abs)_, and _JMP (abs,X)_ are processed by dedicated instruction sequences. These three instructions are also implemented as uninterruptable instructions. _(This means that self-referencing loops are not allowed when interrupts are used. For the JSR instruction, a self-referencing loop would blow out the small 6502/65C02 stack, and is a major programming error; this also holds for JMP (abs) and JMP (abs,X).)_
+
+6. All Read-only and Write-Only complex address mode instructions use specific, dedicated address mode state sequences which terminate through state _Nxt_ when an interrupt is not asserted, or through state _Int_ when an interrupt is asserted.
+
+7. All Read-Modify-Write complex address mode instructions use specific, dedicated address mode state sequences which terminate through state _RMW_ when an interrupt is not asserted, or through state _RMW+1_ when an interrupt is asserted.
+
+Drawing the state diagram which represents the M65C02 core's execution engine is not easy, and it's complexity will not convey the structure of the state machine it is intended to represent. The key to understanding the execution unit of the M65C02 core is provided by the discussion in this sub-section, and the detail provided below regarding the format and implementation of the variable microprogram.
+
+Finally, the final key to understanding the M65C02 core execution unit is to understand the relationship of the six (of 16) microprogram instructions used in the variable microprogram of the M65C02 core. These six instructions are: (2) _FTCH_, (3) _BMW_, (4) _BRV0_, (5) _BRV1_, (6) _BRV2, and (7) _BRV3_. _(The instruction set of the M65C02 MPC is provided below.)_ A short description was provided below. However, since understanding their operation in the context of the M65C02 core's variable microprogram is so important, this section provides the following, more detailed description of these six microprogram control instructions/codes.
+
+#### _FTCH_
+
+A microprogram is generally addressed by some kind of microprogram program counter. The _FTCH_ MPR instruction simply advances the MPC's program counter. Within a state sequence, the MPC's program is either loaded by a branch instruction, or it is incremented. _FTCH_ is used simply to increment the MPC's program counter.
+
+#### _BMW_
+
+The _BMW_, Branch Multi-Way, instruction is used to select between two or four microprogram words. It uses the upper bits of the variable microprogram branch address field and jams in one or two bits select bits into a dedicated input port of the M65C02 MPC. It is used primarily with interruptable, complex addressing instructions. It selects the next instruction to execute, and in the context of the M65C02 variable microprogram it selects either a microword with a _BRV1_ if interrupts are not pending, or a microword with a _BRV2_ of interrupts are pending. _(The number of bits jammed by the _BMW_ MPC instruction increased from 1 to 2 bits when the WAI instruction was added to the instruction repertoire of the M65C02 core.)_
+
+#### _BRV0_..._BRV3_
+
+The M65C02 MPC has two output pins which provide a value that indicates which of the four _BRVx_ instructions is being applied to the MPC's instruction input port. The M65C02 core uses the value on the two-bit VIA output to control a structure known as the Branch Address multiplexer. The multiplexer provides external logic to control the value that it placed on the branch address input of the M65C02 MPC.
+
+The literature describing Fairchild F9408 MPC on which the M65C02 MPC is based, describes the four _BRVx_ instructions as unconditional branches. This does not convey the Fairchild nor the M65C02 core's concept for their use. Rather, that statement is intended to convey that these instructions load the MPC's program counter unconditionally with whatever value is present on the branch address inputs of the MPC. _(This operation is in contrast to the eight conditional branch MPC instructions, which are not used in the implementation of the M65C02 core. Those instructions use logic internal to the MPC itself to either load the microprogram program counter from the branch address inputs or to simply increment to the next sequential microprogram location. The conditional branch instructions of the MPC are not used but they were retained for future use.)_
+
+The M65C02 core uses the four unconditional branch MPC instructions with an external multiplexer so that they can perform unconditional branches, conditional branches, and provide direct control of resources found in the RTL for the [M65C02 core](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/RTL/M65C02_Core.v).
+
+##### _BRV0_
+
+The _BRV0_ MPC instruction performs an unconditional branch to the address supplied in the variable microprogram branch address field. It is strictly an unconditional jump instruction in the M65C02 core's variable microprogram.
+
+##### _BRV1_
+
+The _BRV1_ instruction also performs an unconditional branch. However, the _BRV1_ instruction ignores the branch address field of the microword, and jams the branch address field of the MPC with an address in the upper half of the variable microprogram ROM that is the instruction opcode with the nibbles reversed. Whenever a _BRV1_ instruction is found in the variable microprogram, an instruction fetch/execute cycle is being performed.
+
+##### _BRV2_
+
+The _BRV2_ instruction also performs an unconditional branch. Its use differs from that of _BRV0_ in that it saves a vector into the {OP2, OP1} register pair. It is used to finish the current instruction and begin the M65C02 core's interrupt handling microroutine.
+
+##### _BRV3_
+
+The _BRV3_ instruction performs an conditional branch for the M65C02 core using an external multiplexer. The _BRV3_ instruction ignores the branch address field of the microword, and jams one of two addresses into the the branch address field of the MPC. If an interrupt is asserted, _BRV3_ jams in the microprogram address of the M65C02 core's interrupt handling microroutine. If an interrupt is not asserted, _BRV3_ jams the MPC branch address input with an address in the upper half of the variable microprogram ROM that is the instruction opcode with the nibbles reversed.  _(In other words, a _BRV3_ instruction functions like a _BRV1_ instruction when an interrupt is not asserted.)_ The _BRV3_ instruction is used primarily for interruptable single cycle implied addressing mode instructions, so that it is only found in the upper half of the variable microprogram ROM. _(If a single cycle, implied addressing instruction is not interruptable, a _BRV1_ instruction is used instead of the _BRV3_ instruction.)_
+
 ## Variable Microprogram ROM Format
 
 As discussed in a prior section, the variable microprogram ROM is formatted in the manner dictated by the SMRTool. The first field is expected to represent the control field for the MPC, and the second field is expected to be the branch address field. The following table defines the format of the variable microprogram ROM:
