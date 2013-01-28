@@ -9,7 +9,7 @@ The fixed microprogram ROM of the M65C02 core is essentially half of the instruc
 The fixed microprogram ROM of the M65C02 core has the following format which is defined from msb to lsb (shown top to bottom in the following table):
 
 <a name="Fixed-Microprogram-ROM-Format"></a>
-### Table 1: M65C02 Fixed Microprogram Format
+### Table 1: M65C02 Fixed Microprogram ROM Format
 ```verilog
 Mode    .def 3 -- Instruction (Addressing) Mode
 RMW     .def 1 -- Read-Modify-Write Instruction Type Field
