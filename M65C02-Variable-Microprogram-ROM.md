@@ -81,6 +81,7 @@ The _BRV2_ instruction also performs an unconditional branch. Its use differs fr
 
 The _BRV3_ instruction performs an conditional branch for the M65C02 core using an external multiplexer. The _BRV3_ instruction ignores the branch address field of the microword, and jams one of two addresses into the the branch address field of the MPC. If an interrupt is asserted, _BRV3_ jams in the microprogram address of the M65C02 core's interrupt handling microroutine. If an interrupt is not asserted, _BRV3_ jams the MPC branch address input with an address in the upper half of the variable microprogram ROM that is the instruction opcode with the nibbles reversed.  _(In other words, a BRV3 instruction functions like a BRV1 instruction when an interrupt is not asserted.)_ The _BRV3_ instruction is used primarily for interruptable single cycle, implied addressing mode instructions. Therefore, _BRV3_ is only found in the upper half of the variable microprogram ROM. _(If a single cycle, implied addressing instruction is not interruptable, a BRV1 instruction is used instead of the BRV3 instruction.)_
 
+<a name="Variable-Microprogram-ROM-Format"></a>
 ## Variable Microprogram ROM Format
 
 As discussed in a prior section, the variable microprogram ROM is formatted in the manner dictated by the SMRTool. The first field is expected to represent the control field for the MPC, and the second field is expected to be the branch address field. The following table defines the format of the variable microprogram ROM:
