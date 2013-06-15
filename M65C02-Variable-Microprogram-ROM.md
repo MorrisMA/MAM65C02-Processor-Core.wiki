@@ -57,7 +57,7 @@ A microprogram is generally addressed by some kind of microprogram program count
 
 The _BMW_, Branch Multi-Way, instruction is used to select between two or four microprogram words. It uses the upper bits of the variable microprogram branch address field and jams in one or two select bits into a dedicated input port of the M65C02 MPC. It is used primarily with interruptable, complex addressing instructions. It selects the next microprogram state from a table pointed to by the upper bits of the branch address field of the variable microprogram. In the context of the M65C02 variable microprogram, _BMW_ selects either a microword with a _BRV1_ if interrupts are not pending, or a microword with a _BRV2_ of interrupts are pending. _(The contents of the microprogram "jump" tables must be arranged such that the select bits multiplexed by BMW transfer control to the correct microword, or state. Furthermore, the number of multi-way branch bits supported by the M65C02 core was increased from 1 to 2 bits when the W65C02S WAI instruction was added to its instruction repertoire.)_
 
-#### _BRV0_..._BRV3_
+#### _BRV0...BRV3_
 
 The M65C02 MPC has two output pins, Via[1:0], which provide an encoded value, 0..3, that indicates which of the four _BRVx_ instructions is being applied to the MPC's instruction input port. The M65C02 core uses the value on the two-bit VIA output to control a structure known as the Branch Address multiplexer. The multiplexer provides external logic to control the value that it placed on the branch address input of the M65C02 MPC.
 
