@@ -23,3 +23,7 @@ To avoid these interrupt processing issues with the basic instructions, the 65C0
      Loop: wai
 
 A program for the M65C02 core which consists solely of program flow change instructions is also not interruptable. However, such a program is not very useful.
+
+[Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core) 
+[Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-ALU-Functional-Units)
+[Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core)
