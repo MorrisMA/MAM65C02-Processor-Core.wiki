@@ -32,11 +32,27 @@ The following figure defines the instruction timing for all implicit and accumul
 
 The following figure defines the instruction timing for all program flow control instructions and immediate operand addressing mode instructions. Note: the M65C02 core executes the BRK instruction in a manner consistent with standard 6502 processors. Thus, the byte following the BRK instruction is treated as an immediate operand by the M65C02 core. Most 6502 assemblers do not require that an operand be specified when they encounter a BRK opcode. Thus, most assemblers generate a single byte output when a BRK opcode is specified.
 
+A standard 65C02 requires an extra cycle when a branch is taken, while the M65C02 executes all branches in two cycles. Additional address computation logic is used to fix the number of memory cycles required for a branch. The M65C02 core also needs fewer memory cycles to perform subroutine calls, returns from subroutines and interrupt service routines, and indirect or indexed indirect jumps.
+
 ####Figure 2 - Flow Control and Immediate Addressing Mode Instruction Timing
 
 ![Flow Control and Immediate Addressing Mode Instruction Timing](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_FlowControl_Immediate_Cycles.JPG)
 
-The implementation of the M65C02 soft-processor is tuned specifically to operate with external memory. This is because it is targeted to an XC3S50A-4VQ100I FPGA with the express purpose of providing an FPGA implementation that can be used in a manner similar to that of any IC 65C02 processor. The implementation of the M65C02 does not attempt to maximize performance relative to the FPGA, but is instead intended to provide a reference design for those interested in utilizing the M65C02 soft-processor's core logic in an application of their own.
+###ZP and ZP,X Addressing Mode Instruction Timing
+
+The following figure defines the instruction timing for zero page direct and zero page indexed direct addressing modes. The M65C02 requires one cycle less than a standard 65C02 for the zp,X and zp,Y addressing modes.
+
+####Figure 3 - ZP and ZP,X Addressing Mode Instruction Timing
+
+![ZP and ZP,X Addressing Mode Instruction Timing](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_zp_zpX_Cycles.JPG)
+
+###(ZP), (ZP, X), and (ZP),Y Addressing Mode Instruction Timing
+
+The following figure defines the instruction timing for zero page direct and zero page indexed direct addressing modes. The M65C02 requires one cycle less than a standard 65C02 for the zp,X and zp,Y addressing modes.
+
+####Figure 4 - (ZP), (ZP, X), and (ZP),Y Addressing Mode Instruction Timing
+
+![ZP), (ZP, X), and (ZP),Y Addressing Mode Instruction Timing](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_zp_zpX_Cycles.JPG)
 
 [Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core) 
 [Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core)
