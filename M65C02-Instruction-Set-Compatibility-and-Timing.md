@@ -52,7 +52,7 @@ The following figure defines the instruction timing for zero page direct and zer
 
 ####Figure 4 - (ZP), (ZP, X), and (ZP),Y Addressing Mode Instruction Timing
 
-![ZP), (ZP, X), and (ZP),Y Addressing Mode Instruction Timing](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_zp_zpXI_zpIY_Cycles.JPG)
+![(ZP), (ZP, X), and (ZP),Y Addressing Mode Instruction Timing](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_zpI_zpXI_zpIY_Cycles.JPG)
 
 [Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core) 
 [Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core)
