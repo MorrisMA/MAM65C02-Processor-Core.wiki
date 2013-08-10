@@ -12,6 +12,32 @@ Neil Parker provides a color-coded [decode](http://axis.llx.com/~nparker/a2/opco
 
 According to [Garth Wilson](http://wilsonminesco.com/) of [6502.org](http://forum.6502.org), WDC has been shipping its 65C02s with an instruction repertoire that includes the six additional instructions added in the W65C02S since before [2000](http://forum.6502.org/viewtopic.php?f=2&t=761&p=4782&hilit=2000#p4782). Thus, the currently accepted instruction set of the 65C02 is that of the W65C02S. _(Note that 6502.org user [**kc5tja**](http://forum.6502.org/viewtopic.php?f=2&t=761) has called attention to the fact that the WDC W65C816 microprocessor, even when operating in the W65C02-compatibility mode, does not include the four Rockwell bit manipulation instructions. This lends credence to the statement that WDC's original W65C02 did not include the WAI, STP, and the four Rockwell instructions (RMBx/SMBx zp; and BBRx/BBSx zp,rel) in its instruction repertoire when it was originally released.)_
 
+##M65C02 Instruction Timing
+
+The following figures provide the instruction timing of the M65C02 soft-processor. The basic timing is set by the core's microprogram (discussed in a following section) and the built-in microcycle length controller. The number of processor cycles that comprise a microcycle has been tied to the external memory interface of the M65C02 soft-processor. The instruction timing values provided in the following figures are based on a memory cycle time, and not the operating frequency of the core.
+
+In the following subsections, the instruction timing of the M65C02 core is provided. The instruction timing of the M65C02 is compared to the instruction timing of a standard W65C02. Instruction timing for a standard 65C02 is assumed to be defined by the instruction timing values found in: "Programming the 65816, Including the 6502, 65C02 and 65802", David Eyes and Ron Lichty (1992), The Western Design Center, Inc., 2007, Mesa, Az, www.westerndesigncenter.com. Additional instruction timing values were taken from the A65 Assembler listing. The A65 Assembler is available for free. Frank Kingswood is the author/developer of the A65 Assembler.
+
+In the following figures, the instructions and addressing modes specific to the original 6502 are shown in a black font. Instructions and/or addressing modes added in the original WDC 65C02 are shown in a red font. Instructions and/or addressing modes added by Rockwell in the R65C02 or WDC in the W65C02S are shown in a blue font. Furthermore, the timing for 65C02 processors are shown enclosed in brackets, i.e. "[" and "]", to signal that if a conditional branch is taken, then an extra cycle is required. In addition, values enclosed in parentheses, i.e. "(" and ")", indicate that an extra cycle is required because a page boundary was crossed. Note: all instruction timing for the M65C02 core is fixed in length. Conditional or unconditional branch instructions all execute in 2 cycles. Further, Read-Modify-Write instructions on the M65C02 do not require a dummy cycle between operand read and write back. The M65C02 core also does not require additional cycles to pre-increment the stack pointer before popping values from the stack into one of the four registers: A, X, Y, P.
+
+###Implicit and Accumulator Addressing Mode Instruction Timing
+
+The following figure defines the instruction timing for all implicit and accumulator addressing mode instructions.
+
+###Figure 1 - Implicit and Accumulator Addressing Mode Instruction Timing.
+
+M65C02 Core Block Diagram
+
+###Flow Control and Immediate Addressing Mode Instruction Timing
+
+The following figure defines the instruction timing for all program flow control instructions and immediate operand addressing mode instructions. Note: the M65C02 core executes the BRK instruction in a manner consistent with standard 6502 processors. Thus, the byte following the BRK instruction is treated as an immediate operand by the M65C02 core. Most 6502 assemblers do not require that an operand be specified when they encounter a BRK opcode. Thus, most assemblers generate a single byte output when a BRK opcode is specified.
+
+####Figure 2 - Implicit and Accumulator Addressing Mode Instruction Timing.
+
+M65C02 Core Block Diagram
+
+The implementation of the M65C02 soft-processor is tuned specifically to operate with external memory. This is because it is targeted to an XC3S50A-4VQ100I FPGA with the express purpose of providing an FPGA implementation that can be used in a manner similar to that of any IC 65C02 processor. The implementation of the M65C02 does not attempt to maximize performance relative to the FPGA, but is instead intended to provide a reference design for those interested in utilizing the M65C02 soft-processor's core logic in an application of their own.
+
 [Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core) 
 [Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core)
 [Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Microprogram-Architecture)
