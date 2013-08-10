@@ -2,6 +2,8 @@
 [Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core)
 [Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Microprogram-Architecture)
 
+##M65C02 Instruction Set Compatability
+
 The M65C02 core supports all of the instructions of the WDC [W65C02S](http://www.westerndesigncenter.com/wdc/documentation/w65c02s.pdf). Because the W65C02S supports all of the original 65C02's instructions, the M65C02 core is also compatible with the original WDC 65C02 processor.
 
 Both Rockwell and Western Design Center (WDC) extended the original W65C02's instruction set with additional instructions. Rockwell added four bit instructions (RMBx/SMBx zp; and BBRx/BBSx zp,rel) to WDC's original 65C02. More recently, WDC added two instructions (Wait for Interrupt - **WAI** and Stop - **STP**) taken from its W65816/W65802 processors (plus the four Rockwell instructions). The result is the WDC W65C02S, which is also available as a synthesizable core.
