@@ -1,7 +1,5 @@
 [Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core) 
 [Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-ALU-Functional-Units)
-[Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core)
-
 ### Special Note on Interrupts in the M65C02 Core
 
 In the M65C02 core there are two single cycle, single byte 65C02 instructions that are not interruptable: SEI and CLI. These instructions set and clear the interrupt mask bit in the PSW. Instead of completing these instructions using the BRV3 _**MPC**_ instruction, these instructions are executed using a BRV1 _**MPC**_ instruction. Since BRV1 unconditionally completes an instruction and fetches the next opcode, SEI and CLI are not interruptable, and the state of _Int_ is ignored.
@@ -26,4 +24,3 @@ A program for the M65C02 core which consists solely of program flow change instr
 
 [Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core) 
 [Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-ALU-Functional-Units)
-[Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core)
