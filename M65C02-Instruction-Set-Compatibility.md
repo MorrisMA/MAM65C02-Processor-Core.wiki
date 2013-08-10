@@ -26,7 +26,7 @@ The following figure defines the instruction timing for all implicit and accumul
 
 ###Figure 1 - Implicit and Accumulator Addressing Mode Instruction Timing.
 
-M65C02 Core Block Diagram
+![Implicit and Accumulator Addressing Mode Instruction Timing](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_Implicit_Accumulator_Cycles.JPG)
 
 ###Flow Control and Immediate Addressing Mode Instruction Timing
 
