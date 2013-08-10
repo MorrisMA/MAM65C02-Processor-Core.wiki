@@ -24,7 +24,7 @@ In the following figures, the instructions and addressing modes specific to the 
 
 The following figure defines the instruction timing for all implicit and accumulator addressing mode instructions.
 
-###Figure 1 - Implicit and Accumulator Addressing Mode Instruction Timing.
+###Figure 1 - Implicit and Accumulator Addressing Mode Instruction Timing
 
 ![Implicit and Accumulator Addressing Mode Instruction Timing](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_Implicit_Accumulator_Cycles.JPG)
 
@@ -32,9 +32,9 @@ The following figure defines the instruction timing for all implicit and accumul
 
 The following figure defines the instruction timing for all program flow control instructions and immediate operand addressing mode instructions. Note: the M65C02 core executes the BRK instruction in a manner consistent with standard 6502 processors. Thus, the byte following the BRK instruction is treated as an immediate operand by the M65C02 core. Most 6502 assemblers do not require that an operand be specified when they encounter a BRK opcode. Thus, most assemblers generate a single byte output when a BRK opcode is specified.
 
-####Figure 2 - Implicit and Accumulator Addressing Mode Instruction Timing.
+####Figure 2 - Flow Control and Immediate Addressing Mode Instruction Timing
 
-M65C02 Core Block Diagram
+![Flow Control and Immediate Addressing Mode Instruction Timing](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_FlowControl_Immediate_Cycles.JPG)
 
 The implementation of the M65C02 soft-processor is tuned specifically to operate with external memory. This is because it is targeted to an XC3S50A-4VQ100I FPGA with the express purpose of providing an FPGA implementation that can be used in a manner similar to that of any IC 65C02 processor. The implementation of the M65C02 does not attempt to maximize performance relative to the FPGA, but is instead intended to provide a reference design for those interested in utilizing the M65C02 soft-processor's core logic in an application of their own.
 
