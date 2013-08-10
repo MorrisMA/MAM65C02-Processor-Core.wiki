@@ -38,13 +38,13 @@ A standard 65C02 requires an extra cycle when a branch is taken, while the M65C0
 
 ![Flow Control and Immediate Addressing Mode Instruction Timing](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_FlowControl_Immediate_Cycles.JPG)
 
-###ZP and ZP,X Addressing Mode Instruction Timing
+###ZP, ZP,X and ZP,Y Addressing Mode Instruction Timing
 
 The following figure defines the instruction timing for zero page direct and zero page indexed direct addressing modes. The M65C02 requires one cycle less than a standard 65C02 for the zp,X and zp,Y addressing modes.
 
-####Figure 3 - ZP and ZP,X Addressing Mode Instruction Timing
+####Figure 3 - ZP, ZP,X and ZP,Y Addressing Mode Instruction Timing
 
-![ZP and ZP,X Addressing Mode Instruction Timing](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_zp_zpX_Cycles.JPG)
+![ZP, ZP,X and ZP,Y Addressing Mode Instruction Timing](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_zp_zpX_Cycles.JPG)
 
 ###(ZP), (ZP, X), and (ZP),Y Addressing Mode Instruction Timing
 
@@ -53,6 +53,22 @@ The following figure defines the instruction timing for zero page direct and zer
 ####Figure 4 - (ZP), (ZP, X), and (ZP),Y Addressing Mode Instruction Timing
 
 ![(ZP), (ZP, X), and (ZP),Y Addressing Mode Instruction Timing](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_zpI_zpXI_zpIY_Cycles.JPG)
+
+###Abs, Abs,X and Abs,Y Addressing Mode Instruction Timing
+
+The following figure defines the instruction timing for the absolute and indexed absolute addressing modes. The M65C02 and the 65C02 instruction timing are essentially the same for these three addressing modes. Only when the indexed absolute modes cross a page boundary does the 65C02 require an additional memory cycle. The overall effect of this additional cycle is generally minor.
+
+####Figure 5 - Abs, Abs,X and Abs,Y Addressing Mode Instruction Timing
+
+![Abs, Abs,X and Abs,Y Addressing Mode Instruction Timing](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_abs_absX_absY_Cycles.JPG)
+
+###RMW ZP, ZP,X, Abs and Abs,X Addressing Mode Instruction Timing
+
+The following figure defines the instruction timing for Read-Modify-Write (RMW) zero page direct, indexed zero page direct, absolute, and indexed absolute addressing modes. Compared to the 65C02, the M65C02 is generally one memory cycle faster for these four addressing modes. In some cases, when the indexed absolute mode crosses a page boundary, the M65C02 is two memory cycles shorter than the 65C02.
+
+####Figure 6 - RMW ZP, ZP,X, Abs and Abs,X Addressing Mode Instruction Timing
+
+![RMW ZP, ZP,X, Abs and Abs,X Addressing Mode Instruction Timing](https://github.com/MorrisMA/MAM65C02-Processor-Core/raw/master/Docs/Images/M65C02_RMW_zp_zpX_abs_absX_Cycles.JPG)
 
 [Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core) 
 [Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core)
