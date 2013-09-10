@@ -2,7 +2,7 @@
 [Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core)
 [Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Microprogram-Architecture)
 
-##M65C02 Instruction Set Compatability
+##M65C02 Instruction Set Compatibility
 
 The M65C02 core supports all of the instructions of the WDC [W65C02S](http://www.westerndesigncenter.com/wdc/documentation/w65c02s.pdf). Because the W65C02S supports all of the original 65C02's instructions, the M65C02 core is also compatible with the original WDC 65C02 processor.
 
