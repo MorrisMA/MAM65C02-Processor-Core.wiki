@@ -1,5 +1,5 @@
 [Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core) 
-[Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Instruction-Set-Compatibility)
+[Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogramming:-A-Structured-Approach-for-Implementing-Complex-Hardware)
 
 The [M65C02 core](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/RTL/M65C02_Core.v) is a microprogrammed FPGA IP core of the 65C02 instruction set architecture. The M65C02 core is an LGPL-licensed open-source synthesizable IP core intended for new FPGA-based designs. The M65C02 core is not specifically targeting pin or timing compatibility with existing 65C02 systems based on 6502/65C02-compatible ICs such as the [WDC](http://www.westerndesigncenter.com/wdc) W65C02S microprocessor. The [W65C02S](http://www.westerndesigncenter.com/wdc/documentation/w65c02s.pdf) processor is readily available directly from WDC or from a variety of other sources.
 
