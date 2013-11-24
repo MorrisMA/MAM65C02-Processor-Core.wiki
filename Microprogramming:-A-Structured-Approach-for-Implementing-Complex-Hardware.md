@@ -1,6 +1,6 @@
 [Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core) 
 [Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core) 
-[Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogramming:-A-Structured-Approach-for-Implementing-Complex-Hardware)
+[Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Microprogram-Architecture)
 
 Microprogramming is a structured approach for implementing complex hardware, and in particular, complex finite state machines (FSM). Microprocessors are one example of such a complex FSM. Another example is an IP offload engine.
 
