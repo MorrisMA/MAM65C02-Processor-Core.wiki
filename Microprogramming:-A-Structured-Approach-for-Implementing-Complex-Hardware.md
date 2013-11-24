@@ -15,7 +15,7 @@ Most state machines are specifically designed to be simple. When a complex state
 
 Microprogrammed state machines, on the other hand, do not have a requirement for wide two level logic to implement their state transition equations. Microprogrammed state machines store their state transition equations in ROMs or RAMs. The address access time of the microprogram ROMs/RAMs may be the limiting factor in the operating speed of a microprogrammed state machine based on these devices. However, the ROMs/RAMs within an FPGA are optimized for speed, and because of this, do not generally set the operating speed limit of a microprogrammed state machine.
 
-## Implementation of a Microprogrammed State Machine
+## Supports the Implementation of Micro-Subroutines
 
 The implementation of a microprogrammed state machine begins with the selection of the microprogram sequencer. The sequencer provides the means by which the next state is selected. There does not need to be an explicit sequencer; part of the ROM's output data can be used to address the ROM itself. The state sequence is directly embedded in the microprogram. With the state sequence embedded directly in the microword itself, the state machine is somewhat limited because there is not capability for conditional branches.
 
