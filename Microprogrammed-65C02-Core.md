@@ -17,4 +17,4 @@ design elements are provided as ASCII binary memory initialization files for the
 same operations that SMRTool performs, but SMRTool greatly simplifies the process. In addition to generating Xilinx-compatible memory initializations files for use with the ISE synthesizer, the SMRTool utility can emit VHDL and Verilog source files (edits may be required) that can be synthesized into ROMs, and it can also emit an output listing file.)_
 
 [Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core) 
-[Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Instruction-Set-Compatibility)
+[Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogramming:-A-Structured-Approach-for-Implementing-Complex-Hardware)
