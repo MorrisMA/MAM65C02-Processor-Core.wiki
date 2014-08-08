@@ -51,7 +51,7 @@ Finally, the final key to understanding the M65C02 core execution unit is to und
 
 #### _FTCH_
 
-A microprogram is generally addressed by some kind of microprogram program counter. The _FTCH_ instruction simply advances the MPC's program counter. Within a state sequence, the MPC's program is either loaded by a branch instruction, or it is incremented_. _FTCH_ is used simply to increment the MPC's program counter.
+A microprogram is generally addressed by some kind of microprogram program counter. The _FTCH_ instruction simply advances the MPC's program counter. Within a state sequence, the MPC's program is either loaded by a branch instruction, or it is incremented. _FTCH_ is used simply to increment the MPC's program counter.
 
 #### _BMW_
 
