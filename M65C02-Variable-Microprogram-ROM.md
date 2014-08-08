@@ -51,11 +51,11 @@ Finally, the final key to understanding the M65C02 core execution unit is to und
 
 #### _FTCH_
 
-A microprogram is generally addressed by some kind of microprogram program counter. The _FTCH_instruction simply advances the MPC's program counter. Within a state sequence, the MPC's program is either loaded by a branch instruction, or it is incremented. _FTCH_ is used simply to increment the MPC's program counter.
+A microprogram is generally addressed by some kind of microprogram program counter. The _FTCH_ instruction simply advances the MPC's program counter. Within a state sequence, the MPC's program is either loaded by a branch instruction, or it is incremented_. _FTCH_ is used simply to increment the MPC's program counter.
 
 #### _BMW_
 
-The _BMW_, Branch Multi-Way, instruction is used to select between two or four microprogram words. It uses the upper bits of the variable microprogram branch address field and jams in one or two select bits into a dedicated input port of the M65C02 MPC. It is used primarily with interruptable, complex addressing instructions. It selects the next microprogram state from a table pointed to by the upper bits of the branch address field of the variable microprogram. In the context of the M65C02 variable microprogram, _BMW_ selects either a microword with a _BRV1_ if interrupts are not pending, or a microword with a _BRV2_ of interrupts are pending. _(The contents of the microprogram "jump" tables must be arranged such that the select bits multiplexed by BMW transfer control to the correct microword, or state. Furthermore, the number of multi-way branch bits supported by the M65C02 core was increased from 1 to 2 bits when the W65C02S WAI instruction was added to its instruction repertoire.)_
+The _BMW_, Branch Multi-Way, instruction is used (in the M65C02 core) to select between two or four microprogram words. It uses the upper bits of the variable microprogram branch address field and jams in one or two select bits into a dedicated input port of the M65C02 MPC. It is used primarily with interruptable, complex addressing instructions. It selects the next microprogram state from a table pointed to by the upper bits of the branch address field of the variable microprogram. In the context of the M65C02 variable microprogram, _BMW_ selects either a microword with a _BRV1_ if interrupts are not pending, or a microword with a _BRV2_ of interrupts are pending. _(The contents of the microprogram "jump" tables must be arranged such that the select bits multiplexed by BMW transfer control to the correct microword, or state. Furthermore, the number of multi-way branch bits supported by the M65C02 core was increased from 1 to 2 bits when the W65C02S WAI instruction was added to its instruction repertoire.)_
 
 #### _BRV0...BRV3_
 
@@ -63,7 +63,7 @@ The M65C02 MPC has two output pins, Via[1:0], which provide an encoded value, 0.
 
 The literature describing Fairchild F9408 MPC on which the M65C02 MPC is based, describes the four _BRVx_ instructions as unconditional branches. This does not convey Fairchild's nor the M65C02 core's concept for their use. Rather, that statement is intended to convey that these instructions load the MPC's program counter unconditionally with whatever value is present on the branch address inputs of the MPC. _(This operation is in contrast to the eight conditional branch MPC instructions, which are not used in the implementation of the M65C02 core. Those instructions use logic internal to the MPC itself to either load the microprogram program counter from the branch address inputs or to simply increment to the next sequential microprogram location. The conditional branch instructions of the MPC are not used, but they were retained for future use.)_
 
-The M65C02 core uses the four unconditional branch MPC instructions with an external multiplexer so that they can perform unconditional branches, conditional branches, and provide direct control of resources found in the RTL for the [M65C02 core](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/RTL/M65C02_Core.v).
+The M65C02 core uses the four unconditional branch MPC instructions with an external multiplexer so that they can perform unconditional branches (_BRV0_), or conditional branches based on the _INT_ signal (_BRV1/BRV3_), or capture the interrupt/trap vector address (_BRV2_). Refer to the source file: [M65C02 core](https://github.com/MorrisMA/MAM65C02-Processor-Core/blob/master/Src/RTL/M65C02_Core.v).
 
 ##### _BRV0_
 
