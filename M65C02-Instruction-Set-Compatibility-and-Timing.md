@@ -50,7 +50,7 @@ The following figure defines the instruction timing for zero page direct and zer
 
 ###(ZP), (ZP, X), and (ZP),Y Addressing Mode Instruction Timing
 
-The following figure defines the instruction timing for zero page direct and zero page indexed direct addressing modes. The M65C02 requires one cycle less than a standard 65C02 for the zp,X and zp,Y addressing modes.
+The following figure defines the instruction timing for zero page direct and zero page indexed direct addressing modes. The M65C02 requires one cycle less than a standard 65C02 for the (zp,X) and (zp),Y addressing modes.
 
 ####Figure 4 - (ZP), (ZP, X), and (ZP),Y Addressing Mode Instruction Timing
 
