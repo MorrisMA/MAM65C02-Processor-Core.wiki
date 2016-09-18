@@ -9,3 +9,7 @@ In the M65C02 core, the BRV1 instruction is used to unconditionally complete the
 Finally, BMW is used to conditionally select between a BRV1 instruction or a BRV2 instruction. If _Int_ is asserted, then BMW selects the microword with the BRV2 instruction as the next state, else BMW selects the microword with the BRV1 instruction as the next state. In either case, the microword with the BMW instruction is completed before a jump to either the BRV1 or BRV2 microwords is performed. Therefore, BMW is used as the next to last microcycle of any multi-cycle 6502/65C02 instruction that may be interrupted. Similarly, BRV3 is used for any single cycle 6502/65C02 instruction that may be interrupted.
 
 The output signal _Done_ signifies the completion of the current 6502/65C02 instruction, and the fetch of the next opcode. When BRV1, BRV2, or BRV3 are asserted _Done_ is asserted. The output signal _SC_ indicates that the current instruction is a Single Cycle instruction. Thus, when BRV3 is asserted, _SC_ is asserted.
+
+[Home](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/Microprogrammed-65C02-Core) 
+[Previous](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Microprogram-Controller)
+[Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/M65C02-Address-Generator)
