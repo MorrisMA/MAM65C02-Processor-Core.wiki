@@ -1,1 +1,5 @@
-Welcome to the MAM65C02-Processor-Core wiki!
+[Next](https://github.com/MorrisMA/MAM65C02-Processor-Core/wiki/1.0-Microprogrammed-65C02-Core)
+
+Welcome to the MAM65C02-Processor-Core wiki! In this wiki I will provide an overview of the M65C02 processor core. It is an implementation of the 6502/65C02 instruction set architecture. The demonstration project for the M65C02 core provides an implementation that implements the memory interface in a manner compatible with the memory interface of the 6502/65C02 processors. It also provides an interrupt handler module that supports the interrupt service vectors of the 6502/65C02 processors. The M65C02 core is microprogrammed, and this wiki provides a detailed description of the microprogram architecture used to implement the core. A microprogram assembler is provided as part of the project as well as a number of other utility programs that make the utilization of the core in a embedded project easier.
+
+Constructive comments are welcome, as well as any questions regarding the source files for the M65C02 processor core.
